@@ -1,7 +1,7 @@
 {
   "name": "codebook",
   "version": "1.0.0",
-  "description": "Note-taking application for Computer Science students.",
+  "description": "Note-taking application for coding, memorization, and flashcards",
   "license": "ISC",
   "author": "",
   "type": "commonjs",
