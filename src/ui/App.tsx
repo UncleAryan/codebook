@@ -21,6 +21,17 @@ function App() {
                     </li>
                 </ul>
             </aside>
+
+            <main className="editor-pane">
+                <div className="note-editor">
+                    <div className="editor-header">
+                        <input type="title-input" placeholder="Title" />
+                        <span className="save-status">Saved</span>
+                    </div>
+
+                    <textarea className="content-input" placeholder="Write notes here..." />
+                </div>
+            </main>
         </div>
     );
 }
