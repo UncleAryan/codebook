@@ -4,7 +4,7 @@ import { isDev } from './util.js'
 
 app.on("ready", () => {
     const window = new BrowserWindow({});
-
+    
     if (isDev()) {
         window.loadURL('http://localhost:5555');
     } else {
