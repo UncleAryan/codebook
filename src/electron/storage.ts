@@ -31,7 +31,7 @@ export async function create(): Promise<Note> {
     const now = Date.now();
 
     const note: Note = {
-        id: randomUUID(),
+        ID: randomUUID(),
         title: 'untitled',
         content: '',
         created: now,
@@ -47,7 +47,7 @@ export async function create(): Promise<Note> {
 async function write(note: Note): Promise<void> {
     await fs.mkdir(getDir(), { recursive: true });
 
-    const finalPath = getPath(note.id);
+    const finalPath = getPath(note.ID);
     const tempPath = `${finalPath}.${randomUUID()}.tmp`;
 
     await fs.writeFile(tempPath, JSON.stringify(note, null, 2), 'utf-8');
@@ -66,7 +66,7 @@ export async function get(ID: string): Promise<Note | null> {
 
 // saving a note
 export async function save(update: Update): Promise<Note> {
-    const existing = await get(update.id);
+    const existing = await get(update.ID);
 
     // we promise a Note shape so error is needed if note doesn't exist
     if (!existing) {
@@ -107,7 +107,7 @@ export async function list(): Promise<Summary[]> {
             // since note can be null
             if (note) {
                 summaries.push({
-                    id: note.id,
+                    ID: note.ID,
                     title: note.title,
                     modified: note.modified,
                 });

@@ -1,0 +1,74 @@
+import { ipcMain, type IpcMainInvokeEvent } from "electron";
+import { DEV_SERVER_URL, isDev } from "./util.js";
+import { assertValidID, create, del, get, list, save } from "./storage.js";
+
+const MAX_TITLE_LEN = 200;
+const MAX_CONTENT_LEN = 1_000_000;
+
+export function registerHandlers(): void {
+    handle('notes:list', () => list());
+
+    handle('notes:get', (ID) => {
+        assertValidID(ID);
+        return get(ID);
+    });
+
+    handle('notes:create', () => create());
+
+    handle('notes:save', (update) => save(parseNoteUpdate(update)));
+
+    handle('notes:delete', (ID) => {
+        assertValidID(ID);
+        return del(ID);
+    });
+}
+
+/*
+    Takes array of unknown arguments using rest parameter
+    Using ipcMain.handle() to register listener for channel
+    Listener's return is sent to renderer
+    Every channel has to go through assertTrustedSender()
+    If any handler throws, Electrons send error and renderer's Promise rejects
+*/
+function handle(channel: string, handler: (...args: unknown[]) => unknown): void {
+    ipcMain.handle(channel, (event, ...args: unknown[]) => {
+        assertTrustedSender(event);
+        return handler(...args);
+    });
+}
+
+function assertTrustedSender(event: IpcMainInvokeEvent): void {
+    const frameURL = event.senderFrame?.url;
+    // since frameURL can be string or null
+    if (!frameURL) {
+        throw new Error('Unknown sender');
+    }
+
+    const url = new URL(frameURL);
+    const trusted = isDev() ? url.origin === new URL(DEV_SERVER_URL).origin : url.protocol === 'file:';
+    if (!trusted) {
+        throw new Error(`Blocked IPC call from ${url.origin}`);
+    }
+}
+
+function parseNoteUpdate(value: unknown): Update {
+    const { ID, title, content }  = value as Record<string, unknown>;
+
+    assertValidID(ID);
+    checkValidTitle(title);
+    checkValidContent(content);
+
+    return { ID, title, content };
+}
+
+function checkValidTitle(title: unknown): asserts title is string {
+    if (typeof title !== 'string' || title.length > MAX_TITLE_LEN) {
+        throw new Error('Invalid title');
+    }
+}
+
+function checkValidContent(content: unknown): asserts content is string {
+    if (typeof content !== 'string' || content.length > MAX_CONTENT_LEN) {
+        throw new Error('Invalid content');
+    }
+}

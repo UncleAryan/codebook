@@ -1,6 +1,6 @@
 // what is a note? might change this in the future
 type Note = {
-    id: string;
+    ID: string;
     title: string;
     content: string;
     created: number;
@@ -9,18 +9,18 @@ type Note = {
 };
 
 // sidebar needs these
-type Summary = Pick<Note, 'id' | 'title' | 'modified'>;
+type Summary = Pick<Note, 'ID' | 'title' | 'modified'>;
 
 // needed when saving by editor
-type Update = Pick<Note, 'id' | 'title' | 'content'>;
+type Update = Pick<Note, 'ID' | 'title' | 'content'>;
 
 // API calls for now
 interface API {
     list: () => Promise<Summary[]>;
-    get: (id: string) => Promise<Note | null>;
+    get: (ID: string) => Promise<Note | null>;
     add: () => Promise<Note>;
     save: (update: Update) => Promise<Note>;
-    delete: (id: string) => Promise<void>;
+    delete: (ID: string) => Promise<void>;
 }
 
 // adding API to browser's Window type

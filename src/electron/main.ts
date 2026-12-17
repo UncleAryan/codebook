@@ -1,9 +1,10 @@
 import { app, BrowserWindow, shell } from 'electron';
-import path from 'path';
 import { isDev, DEV_SERVER_URL } from './util.js'
 import { getPreloadPath, getUIPath } from './pathResolver.js';
+import { registerHandlers } from './ipc.js';
 
 app.whenReady().then(() => {
+    registerHandlers();
     initWindow();
 
     app.on('activate', () => {
