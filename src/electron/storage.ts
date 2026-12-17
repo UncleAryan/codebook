@@ -91,3 +91,29 @@ export async function del(ID: string): Promise<void> {
 
     await fs.rm(getPath(ID), { force: true });
 }
+
+// return list of note summaries for sidebar viewing
+export async function list(): Promise<Summary[]> {
+    await fs.mkdir(getDir(), { recursive: true });
+
+    const names = await fs.readdir(getDir()); 
+    const summaries: Summary[] = [];
+
+    for (const name of names) {
+        const ID = path.basename(name, '.json');
+        if (name.endsWith('.json') && FORMAT.test(ID)) {
+            const note = await get(ID);
+            
+            // since note can be null
+            if (note) {
+                summaries.push({
+                    id: note.id,
+                    title: note.title,
+                    modified: note.modified,
+                });
+            }
+        }
+    }
+
+    return summaries;
+}
