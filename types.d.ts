@@ -23,7 +23,7 @@ interface API {
     delete: (id: string) => Promise<void>;
 }
 
-// adding api to browser's Window type
+// adding API to browser's Window type
 interface Window {
     api: API;
 }

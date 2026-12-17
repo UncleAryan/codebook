@@ -63,3 +63,24 @@ export async function get(ID: string): Promise<Note | null> {
 
     return note;
 }
+
+// saving a note
+export async function save(update: Update): Promise<Note> {
+    const existing = await get(update.id);
+
+    // we promise a Note shape so error is needed if note doesn't exist
+    if (!existing) {
+        throw new Error('Note not found');
+    }
+
+    const note: Note = {
+        ...existing,
+        title: update.title,
+        content: update.content,
+        modified: Date.now(),
+    };
+
+    await write(note);
+
+    return note;
+}
