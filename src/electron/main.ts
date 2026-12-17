@@ -1,13 +1,53 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, shell } from 'electron';
 import path from 'path';
-import { isDev } from './util.js'
+import { isDev, DEV_SERVER_URL } from './util.js'
+import { getPreloadPath, getUIPath } from './pathResolver.js';
 
-app.on("ready", () => {
-    const window = new BrowserWindow({});
-    
-    if (isDev()) {
-        window.loadURL('http://localhost:5555');
-    } else {
-        window.loadFile(path.join(app.getAppPath(), '/dist-react/index.html'));    
+app.whenReady().then(() => {
+    initWindow();
+
+    app.on('activate', () => {
+        if (BrowserWindow.getAllWindows().length === 0) {
+            initWindow();
+        }
+    });
+});
+
+app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') {
+        app.quit();
     }
 });
+
+function initWindow(): void {
+    const window = new BrowserWindow({
+        width: 1280,
+        height: 720,
+        minWidth: 800,
+        minHeight: 600,
+        webPreferences: {
+            preload: getPreloadPath(),
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: true,
+        }
+    });
+    
+    if (isDev()) {
+        window.loadURL(DEV_SERVER_URL);
+    } else {
+        window.loadFile(getUIPath());    
+    }
+
+    window.webContents.setWindowOpenHandler(({url}) => {
+        if (url.startsWith('https://')) {
+            shell.openExternal(url);
+        }
+
+        return { action: 'deny' };
+    });
+
+    window.webContents.on('will-navigate', (event) => {
+        event.preventDefault();
+    });
+}
