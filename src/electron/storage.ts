@@ -84,3 +84,10 @@ export async function save(update: Update): Promise<Note> {
 
     return note;
 }
+
+// deleting a note
+export async function del(ID: string): Promise<void> {
+    assertValidID(ID);
+
+    await fs.rm(getPath(ID), { force: true });
+}
