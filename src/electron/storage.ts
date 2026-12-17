@@ -1,6 +1,7 @@
 import { app } from 'electron';
 import path from "node:path";
 import { randomUUID } from 'node:crypto';
+import fs from 'node:fs/promises';
 
 // groups 8-4-4-4-12 hex UUID
 const FORMAT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -25,6 +26,7 @@ export function assertValidID(ID: unknown): asserts ID is string {
     }
 }
 
+// creating the note
 export async function create(): Promise<Note> {
     const now = Date.now();
 
@@ -39,3 +41,15 @@ export async function create(): Promise<Note> {
 
     return note;
 }
+
+// writing note to file system by creating folder if missing, writing to temp file, then final file
+// Node had easy to read documentation on fs for file systems communication
+async function write(note: Note): Promise<void> {
+    await fs.mkdir(getDir(), { recursive: true });
+
+    const finalPath = getPath(note.id);
+    const tempPath = `${finalPath}.${randomUUID()}.tmp`;
+
+    await fs.writeFile(tempPath, JSON.stringify(note, null, 2), 'utf-8');
+    await fs.rename(tempPath, finalPath);
+} 
