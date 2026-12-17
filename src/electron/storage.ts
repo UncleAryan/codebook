@@ -53,3 +53,13 @@ async function write(note: Note): Promise<void> {
     await fs.writeFile(tempPath, JSON.stringify(note, null, 2), 'utf-8');
     await fs.rename(tempPath, finalPath);
 } 
+
+// get a written note
+export async function get(ID: string): Promise<Note | null> {
+    assertValidID(ID);
+
+    const raw = await fs.readFile(getPath(ID), 'utf-8');
+    const note = JSON.parse(raw) as Note;
+
+    return note;
+}
