@@ -18,9 +18,9 @@ type Update = Pick<Note, 'ID' | 'title' | 'content'>;
 interface API {
     list: () => Promise<Summary[]>;
     get: (ID: string) => Promise<Note | null>;
-    add: () => Promise<Note>;
+    create: () => Promise<Note>;
     save: (update: Update) => Promise<Note>;
-    delete: (ID: string) => Promise<void>;
+    del: (ID: string) => Promise<void>;
 }
 
 // adding API to browser's Window type

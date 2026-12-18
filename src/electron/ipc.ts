@@ -17,7 +17,7 @@ export function registerHandlers(): void {
 
     handle('notes:save', (update) => save(parseNoteUpdate(update)));
 
-    handle('notes:delete', (ID) => {
+    handle('notes:del', (ID) => {
         assertValidID(ID);
         return del(ID);
     });
