@@ -9,8 +9,19 @@ type Props = {
 
 export function Sidebar({ notes, selectedID, onSelect, onCreate, onDelete }: Props) {
     return (
-        <aside>
+        <aside className="sidebar">
+            <button className="new-note" onClick={onCreate}> New Note </button>
+            {notes.length === 0 && <p className="sidebar-empty">No notes yet!</p>}
 
+            <ul className="notes-list">
+                {notes.map((note) => (
+                    <li key={note.ID} className={note.ID === selectedID ? 'note-item selected' : 'note-item'}>
+                        <button className="note-title" onClick={() => onSelect(note.ID)}>{note.title || 'Untitled'}</button>
+
+                        <button className="note-delete" aria-label={`Delete ${note.title || 'Untitled'}`} onClick={() => onDelete}>Delete Note</button>
+                    </li>
+                ))}
+            </ul>
         </aside>
     );
 }
