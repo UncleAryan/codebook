@@ -1,39 +1,29 @@
+import { useState } from 'react';
 import './App.css';
+import { Sidebar } from './components/Sidebar';
+import { use } from './hooks/use';
 
 function App() {
+    const { notes, refresh } = use();
+    const [selectedID, setSelectedID] = useState<string | null>(null);
+
+    async function handleCreate() {
+        const note = await window.api.create();
+        await refresh();
+        setSelectedID(note.ID);
+    }
+
+    async function handleDelete(ID: string) {
+        if (selectedID === ID) {
+            setSelectedID(null);
+        }
+        await window.api.del(ID);
+        await refresh();
+    }
+
     return (
-        <div className="app">
-            <aside className="sidebar">
-                <button className="new-note">New Note</button>
-
-                <ul className="note-list">
-                    <li className="note-item selected">
-                        <button className="note-title">Introduction to C++</button>
-                        <button className="note-delete" aria-label="Introduction to C++">Delete</button>
-                    </li>
-
-                    <li className="note-item">
-                        <button className="note-title">For Loops</button>
-                        <button className="note-delete" aria-label="For Loops">Delete</button>
-                    </li>
-
-                    <li className="note-item">
-                        <button className="note-title">Pointers</button>
-                        <button className="note-delete" aria-label="Pointers">Delete</button>
-                    </li>
-                </ul>
-            </aside>
-
-            <main className="editor-pane">
-                <div className="note-editor">
-                    <div className="editor-header">
-                        <input type="title-input" placeholder="Title" />
-                        <span className="save-status">Saved</span>
-                    </div>
-
-                    <textarea className="content-input" placeholder="Write notes here..." />
-                </div>
-            </main>
+        <div className='app'>
+            <Sidebar notes={notes} selectedID={selectedID} onSelect={setSelectedID} onCreate={handleCreate} onDelete={handleDelete} />
         </div>
     );
 }
