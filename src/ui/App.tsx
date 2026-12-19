@@ -2,6 +2,7 @@ import { useState } from 'react';
 import './App.css';
 import { Sidebar } from './components/Sidebar';
 import { use } from './hooks/use';
+import { Editor } from './components/Editor';
 
 function App() {
     const { notes, refresh } = use();
@@ -24,7 +25,16 @@ function App() {
     return (
         <div className='app'>
             <Sidebar notes={notes} selectedID={selectedID} onSelect={setSelectedID} onCreate={handleCreate} onDelete={handleDelete} />
+        
+            <main className='editor-pane'>
+                {selectedID ? (
+                    <Editor />
+                ) : (
+                    <p className='editor-msg'>Select a note or create one.</p>
+                )}
+            </main>
         </div>
+        
     );
 }
 

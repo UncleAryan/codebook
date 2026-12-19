@@ -88,6 +88,11 @@
     gap: 12px;
 }
 
+.editor-msg {
+    margin: auto;
+    opacity: 0.5;
+}
+
 .title-input {
     flex: 1;
     border: none;
