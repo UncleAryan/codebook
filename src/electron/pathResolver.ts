@@ -2,7 +2,7 @@ import { app } from 'electron';
 import path from 'node:path';
 
 export function getPreloadPath(): string {
-    return path.join(app.getAppPath(), 'dist-electron', 'preload.cjs');
+    return path.join(app.getAppPath(), 'dist-electron', 'src', 'electron', 'preload.cjs');
 }
 
 /*

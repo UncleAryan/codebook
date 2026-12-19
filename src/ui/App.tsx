@@ -28,7 +28,7 @@ function App() {
         
             <main className='editor-pane'>
                 {selectedID ? (
-                    <Editor />
+                    <Editor key={selectedID} ID={selectedID} onSaved={refresh} />
                 ) : (
                     <p className='editor-msg'>Select a note or create one.</p>
                 )}

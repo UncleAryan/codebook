@@ -18,7 +18,7 @@ export function Sidebar({ notes, selectedID, onSelect, onCreate, onDelete }: Pro
                     <li key={note.ID} className={note.ID === selectedID ? 'note-item selected' : 'note-item'}>
                         <button className="note-title" onClick={() => onSelect(note.ID)}>{note.title || 'Untitled'}</button>
 
-                        <button className="note-delete" aria-label={`Delete ${note.title || 'Untitled'}`} onClick={() => onDelete}>Delete Note</button>
+                        <button className="note-delete" aria-label={`Delete ${note.title || 'Untitled'}`} onClick={() => onDelete(note.ID)}>Delete Note</button>
                     </li>
                 ))}
             </ul>

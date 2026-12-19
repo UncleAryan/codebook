@@ -1,6 +1,8 @@
+import { useState, useRef, useEffect, type ChangeEvent } from "react";
+
 type Props = {
     ID: string;
-    onSave: () => void;
+    onSaved: () => void;
 }
 
 type Status = 'loading' | 'saved' | 'not_saved' | 'saving';
@@ -14,10 +16,102 @@ const STATUS_TO_LABELS: Record<Status, string> = {
     saving: 'Saving...',
 };
 
-export function Editor() {
-    return (
-        <div>
+export function Editor({ID, onSaved} : Props) {
+    const [title, setTitle] = useState('');
+    const [content, setContent] = useState('');
+    const [status, setStatus] = useState<Status>('loading');
+
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const remainingRef = useRef<Update | null>(null);
+    
+    useEffect(() => {
+        window.api.get(ID).then((note) => {
+            if (!note) {
+                return;
+            }
             
+            setTitle(note.title);
+            setContent(note.content);
+            setStatus('saved');
+        })
+    }, [ID]);
+
+    useEffect(() => {
+        return () => {
+            if (timerRef.current) {
+                clearTimeout(timerRef.current);
+            }
+
+            const update = remainingRef.current;
+
+            if (update) {
+                remainingRef.current = null;
+                window.api.save(update).then(() => onSaved());
+            }
+        };
+    }, [onSaved]);
+    
+    async function flush() {
+        if (timerRef.current) {
+            clearTimeout(timerRef.current);
+            timerRef.current = null;
+        }
+        const update = remainingRef.current;
+        if (!update) {
+            return;
+        }
+        remainingRef.current = null;
+
+        setStatus('saving');
+
+        await window.api.save(update);
+        if (!remainingRef.current) {
+            setStatus('saved');
+        }
+    }
+
+    function schedule(nextTitle: string, nextContent: string) {
+        remainingRef.current = {
+            ID: ID,
+            title: nextTitle,
+            content: nextContent
+        };
+
+        setStatus('not_saved');
+
+        if (timerRef.current) {
+            clearTimeout(timerRef.current);
+        }
+
+        timerRef.current = setTimeout(() => {
+            void flush();
+        }, AUTOSAVE_DELAY);
+    }
+
+    function handleTitleChange(event: ChangeEvent<HTMLInputElement>) {
+        const nextTitle = event.target.value;
+        setTitle(nextTitle);
+        schedule(nextTitle, content);
+    }
+
+    function handleContentChange(event: ChangeEvent<HTMLTextAreaElement>) {
+        const nextContent = event.target.value;
+        setContent(nextContent);
+        schedule(title, nextContent);
+    }
+
+    if (status === 'loading') {
+        return <p className="editor-msg">Loading...</p>
+    }
+
+    return (
+        <div className="note-editor">
+            <div className="editor-header">
+                <input className="title-input" value={title} onChange={handleTitleChange} placeholder="title" maxLength={100} />
+                <span className={`save-status ${status}`}>{STATUS_TO_LABELS[status]}</span>
+            </div>
+
+            <textarea className="content-input" value={content} onChange={handleContentChange} placeholder="Start writing..." />
         </div>
     );
 }
