@@ -60,8 +60,18 @@ async function write(note: Note): Promise<void> {
 export async function get(ID: string): Promise<Note | null> {
     assertValidID(ID);
 
-    const raw = await fs.readFile(getPath(ID), 'utf-8');
-    const note = JSON.parse(raw) as Note;
+    let raw: string;
+    let note: Note;
+
+    try {
+        raw = await fs.readFile(getPath(ID), 'utf-8');
+        note = JSON.parse(raw) as Note;
+    } catch(error)  {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+            return null;
+        }
+        throw error;
+    }
 
     return note;
 }
