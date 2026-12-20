@@ -52,8 +52,13 @@ async function write(note: Note): Promise<void> {
     const finalPath = getPath(note.ID);
     const tempPath = `${finalPath}.${randomUUID()}.tmp`;
 
-    await fs.writeFile(tempPath, JSON.stringify(note, null, 2), 'utf-8');
-    await fs.rename(tempPath, finalPath);
+    try {
+        await fs.writeFile(tempPath, JSON.stringify(note, null, 2), 'utf-8');
+        await fs.rename(tempPath, finalPath);
+    } catch (error) {
+        await fs.rm(tempPath, { force: true });
+        throw error;
+    }
 } 
 
 // get a written note
