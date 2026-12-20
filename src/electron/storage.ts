@@ -114,7 +114,14 @@ export async function list(): Promise<Summary[]> {
     for (const name of names) {
         const ID = path.basename(name, '.json');
         if (name.endsWith('.json') && FORMAT.test(ID)) {
-            const note = await get(ID);
+            let note: Note | null;
+
+            try {
+                note = await get(ID);
+            } catch (error) {
+                console.error(`Skipping file ${name} because `, error);
+                continue; 
+            }
             
             // since note can be null
             if (note) {
