@@ -39,6 +39,8 @@ export async function create(): Promise<Note> {
         schemaVersion: 1,
     }
 
+    await write(note);
+
     return note;
 }
 
