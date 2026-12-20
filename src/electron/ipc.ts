@@ -52,6 +52,10 @@ function assertTrustedSender(event: IpcMainInvokeEvent): void {
 }
 
 function parseNoteUpdate(value: unknown): Update {
+    if (typeof value !== 'object' || value === null) {
+        throw new Error("Invalid update");
+    }
+
     const { ID, title, content }  = value as Record<string, unknown>;
 
     assertValidID(ID);
