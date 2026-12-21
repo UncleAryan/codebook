@@ -52,7 +52,10 @@ export function Editor({ID, onSaved} : Props) {
 
             if (update) {
                 remainingRef.current = null;
-                window.api.save(update).then(() => onSaved());
+                window.api.save(update).then(
+                    () => onSaved(), 
+                    (error) => console.error('Final save failed too', error),
+                );
             }
         };
     }, [onSaved]);
