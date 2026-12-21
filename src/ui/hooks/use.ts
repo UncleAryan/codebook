@@ -1,11 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export function use() {
     const [notes, setNotes] = useState<Summary[]>([]);
+    const latestRequest = useRef(0);
 
     const refresh = useCallback(async () => {
-        const list = await window.api.list();
-        setNotes(list);
+        latestRequest.current++;
+        const request = latestRequest.current;
+        try {
+            const list = await window.api.list();
+            if (request === latestRequest.current) {
+                setNotes(list);
+            }
+        } catch (error) {
+            console.error('Could not load list of notes', error);
+        }
     }, []);
 
     useEffect(() => {
