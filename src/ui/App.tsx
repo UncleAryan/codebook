@@ -9,7 +9,15 @@ function App() {
     const [selectedID, setSelectedID] = useState<string | null>(null);
 
     async function handleCreate() {
-        const note = await window.api.create();
+        let note: Note;
+
+        try {
+            note = await window.api.create();
+        } catch (error) {
+            console.error('Could not create note', error);
+            return;
+        }
+        
         await refresh();
         setSelectedID(note.ID);
     }
@@ -18,7 +26,13 @@ function App() {
         if (selectedID === ID) {
             setSelectedID(null);
         }
-        await window.api.del(ID);
+
+        try {
+            await window.api.del(ID);
+        } catch(error) {
+            console.error('Could not delete note', error);
+        }
+        
         await refresh();
     }
 

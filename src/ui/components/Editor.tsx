@@ -5,15 +5,17 @@ type Props = {
     onSaved: () => void;
 }
 
-type Status = 'loading' | 'saved' | 'not_saved' | 'saving';
+type Status = 'loading' | 'saved' | 'not_saved' | 'saving' | 'save_failed' | 'load_failed';
 
 const AUTOSAVE_DELAY = 500;
 
 const STATUS_TO_LABELS: Record<Status, string> = {
     loading: 'Loading...',
+    load_failed: 'Failed to load.',
     saved: 'Saved!',
     not_saved: 'Changes not saved!',
     saving: 'Saving...',
+    save_failed: 'Failed to save.',
 };
 
 export function Editor({ID, onSaved} : Props) {
@@ -27,13 +29,17 @@ export function Editor({ID, onSaved} : Props) {
     useEffect(() => {
         window.api.get(ID).then((note) => {
             if (!note) {
+                setStatus('load_failed');
                 return;
             }
             
             setTitle(note.title);
             setContent(note.content);
             setStatus('saved');
-        })
+        }).catch((error) => {
+            console.error('Failed to load note', error);
+            setStatus('load_failed');
+        });
     }, [ID]);
 
     useEffect(() => {
@@ -46,7 +52,10 @@ export function Editor({ID, onSaved} : Props) {
 
             if (update) {
                 remainingRef.current = null;
-                window.api.save(update).then(() => onSaved());
+                window.api.save(update).then(
+                    () => onSaved(), 
+                    (error) => console.error('Final save failed too', error),
+                );
             }
         };
     }, [onSaved]);
@@ -64,7 +73,16 @@ export function Editor({ID, onSaved} : Props) {
 
         setStatus('saving');
 
-        await window.api.save(update);
+        try {
+            await window.api.save(update);
+        } catch(error) {
+            console.error("Autosave failed", error);
+            remainingRef.current ??= update;
+            setStatus('save_failed');
+        }
+        
+        // on success runs so sidebar refreshes
+        onSaved();
         if (!remainingRef.current) {
             setStatus('saved');
         }
@@ -100,7 +118,7 @@ export function Editor({ID, onSaved} : Props) {
         schedule(title, nextContent);
     }
 
-    if (status === 'loading') {
+    if (status === 'loading' || status === 'load_failed') {
         return <p className="editor-msg">Loading...</p>
     }
 
