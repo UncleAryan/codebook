@@ -70,7 +70,16 @@ export function Editor({ID, onSaved} : Props) {
 
         setStatus('saving');
 
-        await window.api.save(update);
+        try {
+            await window.api.save(update);
+        } catch(error) {
+            console.error("Autosave failed", error);
+            remainingRef.current ??= update;
+            setStatus('save_failed');
+        }
+        
+        // on success runs so sidebar refreshes
+        onSaved();
         if (!remainingRef.current) {
             setStatus('saved');
         }
