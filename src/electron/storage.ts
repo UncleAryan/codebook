@@ -32,7 +32,7 @@ export async function create(): Promise<Note> {
 
     const note: Note = {
         ID: randomUUID(),
-        title: 'untitled',
+        title: 'Untitled',
         content: '',
         created: now,
         modified: now,

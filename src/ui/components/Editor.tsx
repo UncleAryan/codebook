@@ -118,18 +118,22 @@ export function Editor({ID, onSaved} : Props) {
         schedule(title, nextContent);
     }
 
-    if (status === 'loading' || status === 'load_failed') {
+    if (status === 'loading') {
         return <p className="editor-msg">Loading...</p>
+    }
+
+    if (status === 'load_failed') {
+        return <p className="editor-msg">Couldn't open this note. Its file may be missing or damaged.</p>
     }
 
     return (
         <div className="note-editor">
             <div className="editor-header">
-                <input className="title-input" value={title} onChange={handleTitleChange} placeholder="title" maxLength={100} />
-                <span className={`save-status ${status}`}>{STATUS_TO_LABELS[status]}</span>
+                <input className="title-input" aria-label="Note title" value={title} onChange={handleTitleChange} placeholder="Title" maxLength={100} />
+                <span role="status" className={`save-status ${status}`}>{STATUS_TO_LABELS[status]}</span>
             </div>
 
-            <textarea className="content-input" value={content} onChange={handleContentChange} placeholder="Start writing..." />
+            <textarea className="content-input" aria-label="Note text" value={content} onChange={handleContentChange} placeholder="Start writing..." />
         </div>
     );
 }
