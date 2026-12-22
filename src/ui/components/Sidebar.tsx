@@ -13,7 +13,7 @@ export function Sidebar({ notes, selectedID, onSelect, onCreate, onDelete }: Pro
             <button className="new-note" onClick={onCreate}> New Note </button>
             {notes.length === 0 && <p className="sidebar-empty">No notes yet!</p>}
 
-            <ul className="notes-list">
+            <ul className="note-list">
                 {notes.map((note) => (
                     <li key={note.ID} className={note.ID === selectedID ? 'note-item selected' : 'note-item'}>
                         <button className="note-title" onClick={() => onSelect(note.ID)}>{note.title || 'Untitled'}</button>
