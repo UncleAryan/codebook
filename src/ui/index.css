@@ -13,6 +13,6 @@ html, body, #root {
 }
 
 :focus-visible {
-    outline: 2px solid #00661a;
+    outline: 2px solid #414141;
     outline-offset: 2px;
 }

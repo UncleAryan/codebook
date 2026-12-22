@@ -26,6 +26,7 @@ function initWindow(): void {
         height: 720,
         minWidth: 800,
         minHeight: 600,
+        autoHideMenuBar: true,
         webPreferences: {
             preload: getPreloadPath(),
             contextIsolation: true,
