@@ -17,6 +17,8 @@
     "dist:linux": "npm run transpile:electron && npm run build && electron-builder --linux --x64"
   },
   "dependencies": {
+    "@fontsource/press-start-2p": "^5.3.1",
+    "nes.css": "^2.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
