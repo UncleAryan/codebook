@@ -14,6 +14,12 @@ type Summary = Pick<Note, 'ID' | 'title' | 'modified'>;
 // needed when saving by editor
 type Update = Pick<Note, 'ID' | 'title' | 'content'>;
 
+// new type for the folder that holds notes
+type Book = {
+    name: string;
+    path: string;
+};
+
 // API calls for now
 interface API {
     list: () => Promise<Summary[]>;
@@ -21,6 +27,10 @@ interface API {
     create: () => Promise<Note>;
     save: (update: Update) => Promise<Note>;
     del: (ID: string) => Promise<void>;
+
+    listBooks: () => Promise<Book[]>;
+    chooseBook: () => Promise<Book | null>;
+    openBook: (path: string) => Promise<Book>;
 }
 
 // adding API to browser's Window type
