@@ -10,6 +10,7 @@ type Props = {
 export function Workspace({ book } : Props) {
     const { notes, refresh } = use();
     const [selectedID, setSelectedID] = useState<string | null>(null);
+    const [sortKey, onSortChange] = useState<string>("alphabetical");
 
     async function handleCreate() {
         let note: Note;
@@ -39,10 +40,21 @@ export function Workspace({ book } : Props) {
         await refresh();
     }
 
+    
+
     return (
         <div className='app'>
-            <Sidebar bookName={book.name} notes={notes} selectedID={selectedID} onSelect={setSelectedID} onCreate={handleCreate} onDelete={handleDelete} />
-        
+            <Sidebar
+                bookName={book.name}
+                notes={notes}
+                selectedID={selectedID}
+                onSelect={setSelectedID}
+                onCreate={handleCreate}
+                onDelete={handleDelete}
+                sortKey={sortKey}
+                onSortChange={onSortChange}
+            />
+
             <main className='editor-pane'>
                 {selectedID ? (
                     <Editor key={selectedID} ID={selectedID} onSaved={refresh} />

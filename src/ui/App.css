@@ -29,6 +29,36 @@
     cursor: pointer;
 }
 
+.filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.filter-label {
+    font-size: 12px;
+    opacity: 0.6;
+    white-space: nowrap;
+}
+
+.filter-select {
+    flex: 1;
+    padding: 5px 8px;
+    border: 1px solid rgba(128, 128, 128, 0.5);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    appearance: auto;
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: rgba(100, 255, 255, 0.6);
+}
+
 .note-list {
     list-style: none;
     margin: 0;
