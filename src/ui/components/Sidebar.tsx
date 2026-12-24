@@ -8,10 +8,11 @@ type Props = {
     onCreate: () => void;
     onDelete: (ID: string) => void;
     onSortChange: (sortKey: string) => void;
+    onClose: () => void;
 };
 
 
-export function Sidebar({ bookName, notes, selectedID, sortKey, onSelect, onCreate, onDelete, onSortChange }: Props) {
+export function Sidebar({ bookName, notes, selectedID, sortKey, onSelect, onCreate, onDelete, onSortChange, onClose }: Props) {
     const sortedNotes = [...notes].sort((a, b) => {
         if (sortKey === 'alphabetical') {
             return (a.title || 'Untitled').localeCompare(b.title || 'Untitled');
@@ -48,6 +49,8 @@ export function Sidebar({ bookName, notes, selectedID, sortKey, onSelect, onCrea
                     </li>
                 ))}
             </ul>
+
+            <button className="close-book" onClick={onClose}>Back to start</button>
         </aside>
     );
 }

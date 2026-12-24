@@ -5,9 +5,10 @@ import { Editor } from './Editor';
 
 type Props = {
     book: Book; // aka the folder notes are stored in
+    onClose: () => void;
 };
 
-export function Workspace({ book } : Props) {
+export function Workspace({ book, onClose } : Props) {
     const { notes, refresh } = use();
     const [selectedID, setSelectedID] = useState<string | null>(null);
     const [sortKey, onSortChange] = useState<string>("alphabetical");
@@ -53,6 +54,7 @@ export function Workspace({ book } : Props) {
                 onDelete={handleDelete}
                 sortKey={sortKey}
                 onSortChange={onSortChange}
+                onClose={onClose}
             />
 
             <main className='editor-pane'>
