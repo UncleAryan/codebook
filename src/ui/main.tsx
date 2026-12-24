@@ -1,10 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import Workspace from './components/Workspace.tsx'
+import App from './App.tsx'
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Workspace />
+    <App />
   </StrictMode>,
 )

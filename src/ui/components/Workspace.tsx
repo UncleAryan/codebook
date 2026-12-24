@@ -54,3 +54,5 @@ export function Workspace({ book } : Props) {
         
     );
 }
+
+export default Workspace;
