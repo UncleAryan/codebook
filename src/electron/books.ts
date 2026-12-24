@@ -60,3 +60,10 @@ export async function openBook(dir: unknown): Promise<Book> {
 
     return openAndRemember(dir, recent);
 }
+
+export async function listBooks(): Promise<Book[]> {
+    const listOfRecentBooks = await readRecent();
+    const list = listOfRecentBooks.map(toBook);
+
+    return list;
+}
