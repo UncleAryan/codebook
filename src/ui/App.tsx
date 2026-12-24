@@ -7,6 +7,8 @@ import { Editor } from './components/Editor';
 function App() {
     const { notes, refresh } = use();
     const [selectedID, setSelectedID] = useState<string | null>(null);
+    const [sortKey, onSortChange] = useState<string>("alphabetical")
+    const [isSortOpen, setIsSortOpen] = useState(false);
 
     async function handleCreate() {
         let note: Note;
@@ -38,7 +40,17 @@ function App() {
 
     return (
         <div className='app'>
-            <Sidebar notes={notes} selectedID={selectedID} onSelect={setSelectedID} onCreate={handleCreate} onDelete={handleDelete} />
+            <Sidebar 
+            notes={notes} 
+            selectedID={selectedID} 
+            onSelect={setSelectedID} 
+            onCreate={handleCreate} 
+            onDelete={handleDelete} 
+            sortKey={sortKey} 
+            onSortChange={onSortChange}
+            isSortOpen={isSortOpen}
+            setIsSortOpen={setIsSortOpen}
+            />
         
             <main className='editor-pane'>
                 {selectedID ? (
