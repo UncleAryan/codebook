@@ -8,6 +8,10 @@ const api: API = {
     create: () => electron.ipcRenderer.invoke('notes:create'),
     save: (update) => electron.ipcRenderer.invoke('notes:save', update),
     del: (ID) => electron.ipcRenderer.invoke('notes:del', ID),
+
+    listBooks: () => electron.ipcRenderer.invoke('books:list'),
+    chooseBook: () => electron.ipcRenderer.invoke('books:choose'),
+    openBook: (path) => electron.ipcRenderer.invoke('books:open', path),
 };
 
 electron.contextBridge.exposeInMainWorld('api', api);
