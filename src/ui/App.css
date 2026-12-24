@@ -212,6 +212,14 @@
     background: rgba(100, 255, 255, 0.2);
 }
 
+.choose-book:hover:enabled {
+    background: rgba(100, 255, 255, 0.35);
+}
+
+.book-item:hover:enabled {
+    background: rgba(128, 128, 128, 0.2);
+}
+
 .choose-book:disabled, .book-item:disabled {
     opacity: 0.5;
     cursor: default;
