@@ -1,4 +1,3 @@
-import { app } from 'electron';
 import path from "node:path";
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -7,10 +6,23 @@ import fs from 'node:fs/promises';
 const FORMAT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 // returns note's directory
+let bookDir: string | null = null;
 function getDir(): string {
-    const dir = path.join(app.getPath('userData'), 'notes');
+    if (!bookDir) {
+        throw new Error('No Book is open');
+    }
 
-    return dir;
+    return bookDir;
+}
+
+export async function openDir(dir: string): Promise<void> {
+    await fs.readdir(dir);
+
+    while (queue.size > 0) {
+        await Promise.allSettled(queue.values());
+    }
+
+    bookDir = dir;
 }
 
 // returns note's path
@@ -39,21 +51,18 @@ export async function create(): Promise<Note> {
         schemaVersion: 1,
     }
 
-    await write(note);
+    await writeJSON(getPath(note.ID), note);
 
     return note;
 }
 
 // writing note to file system by creating folder if missing, writing to temp file, then final file
 // Node had easy to read documentation on fs for file systems communication
-async function write(note: Note): Promise<void> {
-    await fs.mkdir(getDir(), { recursive: true });
-
-    const finalPath = getPath(note.ID);
+export async function writeJSON(finalPath: string, value: unknown): Promise<void> {
     const tempPath = `${finalPath}.${randomUUID()}.tmp`;
 
     try {
-        await fs.writeFile(tempPath, JSON.stringify(note, null, 2), 'utf-8');
+        await fs.writeFile(tempPath, JSON.stringify(value, null, 2), 'utf-8');
         await fs.rename(tempPath, finalPath);
     } catch (error) {
         await fs.rm(tempPath, { force: true });
@@ -78,7 +87,11 @@ export async function get(ID: string): Promise<Note | null> {
         throw error;
     }
 
-    return note;
+    if (typeof note.title !== 'string' || typeof note.content !== 'string') {
+        throw new Error('Invalid note');
+    }
+
+    return {...note, ID};
 }
 
 // using queue to map one promise per note to avoid save/del running on a ID at same time
@@ -116,7 +129,7 @@ export async function save(update: Update): Promise<Note> {
             modified: Date.now(),
         };
 
-        await write(note);
+        await writeJSON(getPath(note.ID), note);
 
         return note;
     });
@@ -131,8 +144,6 @@ export async function del(ID: string): Promise<void> {
 
 // return list of note summaries for sidebar viewing
 export async function list(): Promise<Summary[]> {
-    await fs.mkdir(getDir(), { recursive: true });
-
     const names = await fs.readdir(getDir()); 
     const summaries: Summary[] = [];
 

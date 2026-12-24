@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import './App.css';
-import { Sidebar } from './components/Sidebar';
-import { use } from './hooks/use';
-import { Editor } from './components/Editor';
+import { StartScreen } from './components/StartScreen';
+import { Workspace } from './components/Workspace';
 
 function App() {
     const { notes, refresh } = use();
@@ -59,6 +58,9 @@ function App() {
         </div>
         
     );
+    const [book, setBook] = useState<Book | null>(null);
+
+    return book ? <Workspace book={book} /> : <StartScreen onOpen={setBook} />;
 }
 
 export default App;

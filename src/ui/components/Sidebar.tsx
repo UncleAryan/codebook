@@ -1,5 +1,6 @@
 // sidebar only gets notes summary then user can click on each to get more
 type Props = {
+    bookName: string;
     notes: Summary[];
     selectedID: string | null;
     sortKey: string;
@@ -22,8 +23,10 @@ export function Sidebar({ notes, selectedID, sortKey, onSelect, onCreate, onDele
         return 0;
     });
 
+export function Sidebar({ bookName, notes, selectedID, onSelect, onCreate, onDelete }: Props) {
     return (
         <aside className="sidebar">
+            <h2 className="book-name">{bookName}</h2>
             <button className="new-note" onClick={onCreate}>New note</button>
             <div className="filter-bar">
                 <label className="filter-label" htmlFor="sort-select">Sort</label>
