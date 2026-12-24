@@ -55,5 +55,3 @@ export function Workspace({ book } : Props) {
         
     );
 }
-
-export default App;
