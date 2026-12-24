@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import './App.css';
-import { Sidebar } from './components/Sidebar';
-import { use } from './hooks/use';
-import { Editor } from './components/Editor';
+import { Sidebar } from './Sidebar';
+import { use } from '../hooks/use';
+import { Editor } from './Editor';
 
 type Props = {
     book: Book; // aka the folder notes are stored in

@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import Workspace from './Workspace.tsx'
+import Workspace from './components/Workspace.tsx'
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(
