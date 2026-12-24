@@ -1,5 +1,6 @@
 // sidebar only gets notes summary then user can click on each to get more
 type Props = {
+    bookName: string;
     notes: Summary[];
     selectedID: string | null;
     onSelect: (ID: string) => void;
@@ -7,9 +8,10 @@ type Props = {
     onDelete: (ID: string) => void;
 };
 
-export function Sidebar({ notes, selectedID, onSelect, onCreate, onDelete }: Props) {
+export function Sidebar({ bookName, notes, selectedID, onSelect, onCreate, onDelete }: Props) {
     return (
         <aside className="sidebar">
+            <h2 className="book-name">{bookName}</h2>
             <button className="new-note" onClick={onCreate}>New note</button>
             {notes.length === 0 && <p className="sidebar-empty">No notes yet. Create one to start.</p>}
 

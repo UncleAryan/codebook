@@ -8,7 +8,7 @@ type Props = {
     book: Book; // aka the folder notes are stored in
 };
 
-function App() {
+export function Workspace({ book } : Props) {
     const { notes, refresh } = use();
     const [selectedID, setSelectedID] = useState<string | null>(null);
 
@@ -42,7 +42,7 @@ function App() {
 
     return (
         <div className='app'>
-            <Sidebar notes={notes} selectedID={selectedID} onSelect={setSelectedID} onCreate={handleCreate} onDelete={handleDelete} />
+            <Sidebar bookName={book.name} notes={notes} selectedID={selectedID} onSelect={setSelectedID} onCreate={handleCreate} onDelete={handleDelete} />
         
             <main className='editor-pane'>
                 {selectedID ? (
