@@ -11,8 +11,7 @@ type Props = {
 };
 
 
-export function Sidebar({ notes, selectedID, sortKey, onSelect, onCreate, onDelete, onSortChange }: Props) {
-
+export function Sidebar({ bookName, notes, selectedID, sortKey, onSelect, onCreate, onDelete, onSortChange }: Props) {
     const sortedNotes = [...notes].sort((a, b) => {
         if (sortKey === 'alphabetical') {
             return (a.title || 'Untitled').localeCompare(b.title || 'Untitled');
@@ -22,8 +21,7 @@ export function Sidebar({ notes, selectedID, sortKey, onSelect, onCreate, onDele
         }
         return 0;
     });
-
-export function Sidebar({ bookName, notes, selectedID, onSelect, onCreate, onDelete }: Props) {
+    
     return (
         <aside className="sidebar">
             <h2 className="book-name">{bookName}</h2>
