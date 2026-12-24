@@ -4,6 +4,10 @@ import { Sidebar } from './components/Sidebar';
 import { use } from './hooks/use';
 import { Editor } from './components/Editor';
 
+type Props = {
+    book: Book; // aka the folder notes are stored in
+};
+
 function App() {
     const { notes, refresh } = use();
     const [selectedID, setSelectedID] = useState<string | null>(null);
