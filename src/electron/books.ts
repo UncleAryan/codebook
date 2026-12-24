@@ -1,4 +1,4 @@
-import { app } from "electron";
+import { app, BrowserWindow, dialog } from "electron";
 import path from "node:path";
 import fs from 'node:fs/promises';
 
@@ -66,4 +66,19 @@ export async function listBooks(): Promise<Book[]> {
     const list = listOfRecentBooks.map(toBook);
 
     return list;
+}
+
+export async function chooseBook(): Promise<Book | null> {
+    const {filePaths} = await dialog.showOpenDialog(BrowserWindow.getAllWindows()[0], {
+        title: 'Choose a folder',
+        properties: ['openDirectory', 'createDirectory'],
+    });
+
+    if (filePaths.length === 0) {
+        return null;
+    }
+
+    const book = openAndRemember(filePaths[0], await readRecent());
+
+    return book;
 }
