@@ -230,7 +230,35 @@
     background: rgba(128, 128, 128, 0.2);
 }
 
-.choose-book:disabled, .book-item:disabled {
+.book-row {
+    position: relative;
+}
+
+.book-row .book-item {
+    padding-right: 56px;
+}
+
+.book-delete {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    display: flex;
+    padding: 8px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.book-delete:hover:enabled {
+    border-color: #e5484d;
+    background: rgba(229, 72, 77, 0.2);
+    color: #e5484d;
+}
+
+.choose-book:disabled, .book-item:disabled, .book-delete:disabled {
     opacity: 0.5;
     cursor: default;
 }

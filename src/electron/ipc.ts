@@ -2,7 +2,7 @@ import { ipcMain, type IpcMainInvokeEvent } from "electron";
 import { DEV_SERVER_URL, isDev } from "./util.js";
 import { assertValidID, create, del, get, list, save } from "./storage.js";
 
-import { listBooks, chooseBook, openBook } from "./books.js";
+import { listBooks, chooseBook, openBook, deleteBook } from "./books.js";
 
 const MAX_TITLE_LEN = 200;
 const MAX_CONTENT_LEN = 1_000_000;
@@ -27,6 +27,7 @@ export function registerHandlers(): void {
     handle('books:list', () => listBooks());
     handle('books:choose', () => chooseBook());
     handle('books:open', (dir) => openBook(dir));
+    handle('books:delete', (dir) => deleteBook(dir));
 }
 
 /*

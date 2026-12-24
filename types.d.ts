@@ -31,6 +31,7 @@ interface API {
     listBooks: () => Promise<Book[]>;
     chooseBook: () => Promise<Book | null>;
     openBook: (path: string) => Promise<Book>;
+    deleteBook: (path: string) => Promise<void>;
 }
 
 // adding API to browser's Window type

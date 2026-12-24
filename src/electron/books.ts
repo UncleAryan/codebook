@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog } from "electron";
+import { app, BrowserWindow, dialog, shell } from "electron";
 import path from "node:path";
 import fs from 'node:fs/promises';
 
@@ -59,6 +59,22 @@ export async function openBook(dir: unknown): Promise<Book> {
     }
 
     return openAndRemember(dir, recent);
+}
+
+export async function deleteBook(dir: unknown): Promise<void> {
+    const recent = await readRecent();
+
+    if (typeof dir !== 'string' || !recent.includes(dir)) {
+        throw new Error('Unknown Book');
+    }
+
+    const exists = await fs.access(dir).then(() => true, () => false);
+
+    if (exists) {
+        await shell.trashItem(dir);
+    }
+
+    await writeJSON(getBooksFile(), recent.filter((other) => other !== dir));
 }
 
 export async function listBooks(): Promise<Book[]> {
