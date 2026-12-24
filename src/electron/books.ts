@@ -50,3 +50,13 @@ async function openAndRemember(dir: string, recent: string[]): Promise<Book> {
 
     return book;
 }
+
+export async function openBook(dir: unknown): Promise<Book> {
+    const recent = await readRecent();
+
+    if (typeof dir !== 'string' || !recent.includes(dir)) {
+        throw new Error('Unknown Book');
+    }
+
+    return openAndRemember(dir, recent);
+}
