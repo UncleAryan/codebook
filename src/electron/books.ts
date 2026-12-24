@@ -2,6 +2,8 @@ import { app } from "electron";
 import path from "node:path";
 import fs from 'node:fs/promises';
 
+import { openDir, writeJSON } from './storage.js';
+
 function getBooksFile(): string {
     const bookFilePath = path.join(app.getPath('userData'), 'books.json');
 
@@ -28,4 +30,23 @@ async function readRecent(): Promise<string[]> {
     const fallBackFolder = fs.access(oldNotesDir).then(() => [oldNotesDir], () => []);
 
     return fallBackFolder;
+}
+
+
+function toBook(dir: string): Book {
+    const book = {
+        name: path.basename(dir) || dir,
+        path: dir
+    }
+
+    return book;
+}
+
+async function openAndRemember(dir: string, recent: string[]): Promise<Book> {
+    await openDir(dir);
+    await writeJSON(getBooksFile(), [dir, ...recent.filter((other) => other != dir)]);
+
+    const book = toBook(dir);
+
+    return book;
 }
