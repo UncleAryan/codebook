@@ -5,7 +5,7 @@ import electron = require('electron');
 const api: API = {
     list: () => electron.ipcRenderer.invoke('notes:list'),
     get: (ID) => electron.ipcRenderer.invoke('notes:get', ID),
-    create: () => electron.ipcRenderer.invoke('notes:create'),
+    createNote: () => electron.ipcRenderer.invoke('notes:createNote'),
     save: (update) => electron.ipcRenderer.invoke('notes:save', update),
     del: (ID) => electron.ipcRenderer.invoke('notes:del', ID),
 

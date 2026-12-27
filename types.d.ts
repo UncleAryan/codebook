@@ -8,6 +8,11 @@ type Note = {
     schemaVersion: 1; // in the future, a note can be a code session
 };
 
+// Folder contains Notes
+type Folder = {
+    notes: Note[];
+};
+
 // sidebar needs these
 type Summary = Pick<Note, 'ID' | 'title' | 'modified'>;
 
@@ -24,7 +29,8 @@ type Book = {
 interface API {
     list: () => Promise<Summary[]>;
     get: (ID: string) => Promise<Note | null>;
-    create: () => Promise<Note>;
+    createNote: () => Promise<Note>;
+    
     save: (update: Update) => Promise<Note>;
     del: (ID: string) => Promise<void>;
 

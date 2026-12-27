@@ -38,8 +38,11 @@ export function assertValidID(ID: unknown): asserts ID is string {
     }
 }
 
+// creating a folder
+
+
 // creating the note
-export async function create(): Promise<Note> {
+export async function createNote(): Promise<Note> {
     const now = Date.now();
 
     const note: Note = {

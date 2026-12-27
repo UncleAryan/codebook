@@ -1,6 +1,6 @@
 import { ipcMain, type IpcMainInvokeEvent } from "electron";
 import { DEV_SERVER_URL, isDev } from "./util.js";
-import { assertValidID, create, del, get, list, save } from "./storage.js";
+import { assertValidID, createNote, del, get, list, save } from "./storage.js";
 
 import { listBooks, chooseBook, openBook, deleteBook } from "./books.js";
 
@@ -15,7 +15,7 @@ export function registerHandlers(): void {
         return get(ID);
     });
 
-    handle('notes:create', () => create());
+    handle('notes:createNote', () => createNote());
 
     handle('notes:save', (update) => save(parseNoteUpdate(update)));
 
