@@ -145,30 +145,17 @@ export async function del(ID: string): Promise<void> {
 // return list of note summaries for sidebar viewing
 export async function list(): Promise<Summary[]> {
     const names = await fs.readdir(getDir()); 
-    const summaries: Summary[] = [];
+    const namesJSON = names.filter((name) => name.endsWith('.json'));
+    const baseNames = namesJSON.map((name) => path.basename(name, '.json'));
+    const IDs = baseNames.filter((ID) => FORMAT.test(ID));
 
-    for (const name of names) {
-        const ID = path.basename(name, '.json');
-        if (name.endsWith('.json') && FORMAT.test(ID)) {
-            let note: Note | null;
-
-            try {
-                note = await get(ID);
-            } catch (error) {
-                console.error(`Skipping file ${name} because `, error);
-                continue; 
-            }
-            
-            // since note can be null
-            if (note) {
-                summaries.push({
-                    ID: note.ID,
-                    title: note.title,
-                    modified: note.modified,
-                });
-            }
-        }
-    }
+    const notes = await Promise.all(IDs.map((ID) => get(ID).catch((error) => {
+        console.error(`Skipping note ${ID} because `, error);
+        return null;
+    })));
+    
+    const notNullNotes = notes.filter((note) => note !== null);
+    const summaries: Summary[] = notNullNotes.map(({ID, title, modified}) => ({ID, title, modified}));
 
     return summaries;
 }
