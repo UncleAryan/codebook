@@ -186,20 +186,17 @@ export async function deleteNote(ID: string): Promise<void> {
     return enqueue(ID, () => fs.rm(getPath(ID), { force: true }));
 }
 
-// return list of note summaries for sidebar viewing
-export async function listNotes(): Promise<Summary[]> {
-    const names = await fs.readdir(getDir()); 
-    const namesJSON = names.filter((name) => name.endsWith('.json'));
-    const baseNames = namesJSON.map((name) => path.basename(name, '.json'));
-    const IDs = baseNames.filter((ID) => FORMAT.test(ID));
+async function listSummaries(dir: string): Promise<Summary[]> {
+    const names = await fs.readdir(dir);
+    const noteNames = names.filter((name) => name.endsWith('.json') && FORMAT.test(path.basename(name, '.json')));
 
-    const notes = await Promise.all(IDs.map((ID) => getNote(ID).catch((error) => {
-        console.error(`Skipping note ${ID} because `, error);
+    const notes = await Promise.all(noteNames.map((name) => readNote(path.join(dir, name)).catch((error) => {
+        console.error(`Skipping note ${name} because `, error);
         return null;
     })));
-    
+
     const notNullNotes = notes.filter((note) => note !== null);
     const summaries: Summary[] = notNullNotes.map(({ID, title, modified}) => ({ID, title, modified}));
-
+    
     return summaries;
 }
