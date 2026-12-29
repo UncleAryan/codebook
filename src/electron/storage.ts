@@ -88,7 +88,7 @@ export async function createNote(folder: string | null): Promise<Note> {
         schemaVersion: 1,
     }
 
-    await writeJSON(path.join(getDire(), folder ?? '', `${note.ID}.json`), note);
+    await writeJSON(path.join(getDir(), folder ?? '', `${note.ID}.json`), note);
 
     return note;
 }
@@ -107,15 +107,13 @@ export async function writeJSON(finalPath: string, value: unknown): Promise<void
     }
 } 
 
-// get a written note
-export async function getNote(ID: string): Promise<Note | null> {
-    assertValidID(ID);
-
+// read a written note from its path given
+export async function readNote(notePath: string): Promise<Note | null> {
     let raw: string;
     let note: Note;
 
     try {
-        raw = await fs.readFile(getPath(ID), 'utf-8');
+        raw = await fs.readFile(notePath, 'utf-8');
         note = JSON.parse(raw) as Note;
     } catch(error)  {
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
@@ -128,7 +126,16 @@ export async function getNote(ID: string): Promise<Note | null> {
         throw new Error('Invalid note');
     }
 
-    return {...note, ID};
+    return {...note, ID: path.basename(notePath, '.json')};
+}
+
+// get a written note using readNote()
+export async function getNote(ID: string): Promise<Note | null> {
+    assertValidID(ID);
+
+    const notePath = await findPath(ID);
+    
+    return notePath ? readNote(notePath) : null;
 }
 
 // using queue to map one promise per note to avoid save/del running on a ID at same time
