@@ -200,3 +200,29 @@ async function listSummaries(dir: string): Promise<Summary[]> {
     
     return summaries;
 }
+
+export async function listNotes(): Promise<BookContents> {
+    const dir = getDir();
+    const folderNames = await listFolderNames(dir);
+
+    const folders = await Promise.all(folderNames.map(async (name) => {
+        try {
+            const folder: Folder = {
+                name: name,
+                notes: await listSummaries(path.join(dir, name))
+            };
+
+            return folder;
+        } catch (error) {
+            console.error(`Skipping folder ${name} because `, error);
+            return null;
+        }
+    }));
+
+    const bookContents: BookContents = {
+        folders: folders.filter((folder) => folder !== null),
+        notes: await listSummaries(dir)
+    };
+
+    return bookContents;
+}
