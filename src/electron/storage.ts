@@ -5,6 +5,11 @@ import fs from 'node:fs/promises';
 // groups 8-4-4-4-12 hex UUID
 const FORMAT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+// folder naming format and rules
+const MAX_FOLDER_NAME_LEN = 100;
+const FORBIDDEN_CHARS = /[<>:"/\\|?*\p{Cc}]/u;
+const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
+
 // returns note's directory
 let bookDir: string | null = null;
 function getDir(): string {
@@ -25,11 +30,15 @@ export async function openDir(dir: string): Promise<void> {
     bookDir = dir;
 }
 
-// returns note's path
-function getPath(id: string): string {
-    const notePath = path.join(getDir(), `${id}.json`);
+async function listFolderNames(dir: string): Promise<string[]>{
+    const entries = await fs.readdir(dir, {withFileTypes: true});
+    const folders = entries.filter((entry) => entry.isDirectory() && isValidFolderName(entry.name));
 
-    return notePath;
+    return folders.map((entry) => entry.name);
+}
+
+function isValidFolderName(name: string): boolean {
+    return name.length > 0 && name.length <= MAX_FOLDER_NAME_LEN && name === name.trim() && !name.startsWith('.') && !name.endsWith('.') && !FORBIDDEN_CHARS.test(name) && !WINDOWS_RESERVED.test(name);
 }
 
 export function assertValidID(ID: unknown): asserts ID is string {
@@ -38,9 +47,15 @@ export function assertValidID(ID: unknown): asserts ID is string {
     }
 }
 
-// creating a folder
-export async function createFolder(): Promise<Folder> {
+export function assertValidFolderName(name: unknown): asserts name is string {
+    if (typeof name !== 'string' || !isValidFolderName(name)) {
+        throw new Error('Invalid folder name');
+    }
+}
 
+// creating a folder
+export async function createFolder(name: string): Promise<void> {
+    await fs.mkdir(path.join(getDir(), name));
 }
 
 // creating the note
