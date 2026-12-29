@@ -8,9 +8,16 @@ type Note = {
     schemaVersion: 1; // in the future, a note can be a code session
 };
 
-// Folder contains Notes
+// Folder contains note summaries like sidebar does
 type Folder = {
-    notes: Note[];
+    name: string;
+    notes: Summary[];
+};
+
+// Book now has to account for notes and folders
+type BookContents = {
+    folders: Folder[];
+    notes: Summary[]; // these notes aren't in any folders
 };
 
 // sidebar needs these
@@ -27,11 +34,9 @@ type Book = {
 
 // API calls for now
 interface API {
-    listNotes: () => Promise<Summary[]>;
+    listNotes: () => Promise<BookContents>;
     getNote: (ID: string) => Promise<Note | null>;
-    createNote: () => Promise<Note>;
-    
-    
+    createNote: (folder: string | null) => Promise<Note>;
     saveNote: (update: Update) => Promise<Note>;
     deleteNote: (ID: string) => Promise<void>;
 
@@ -39,6 +44,8 @@ interface API {
     chooseBook: () => Promise<Book | null>;
     openBook: (path: string) => Promise<Book>;
     deleteBook: (path: string) => Promise<void>;
+
+    createFolder: (name:string) => Promise<void>;
 }
 
 // adding API to browser's Window type

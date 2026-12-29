@@ -39,7 +39,9 @@ export function assertValidID(ID: unknown): asserts ID is string {
 }
 
 // creating a folder
+export async function createFolder(): Promise<Folder> {
 
+}
 
 // creating the note
 export async function createNote(): Promise<Note> {
