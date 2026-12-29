@@ -30,6 +30,23 @@ export async function openDir(dir: string): Promise<void> {
     bookDir = dir;
 }
 
+async function findPath(ID: string): Promise<string | null> {
+    const dir = getDir();
+    const folderNames = await listFolderNames(dir);
+    const parents = [dir, ...folderNames.map((name) => path.join(dir, name))];
+
+    for (const parent of parents) {
+        const notePath = path.join(parent, `${ID}.json`);
+        const exists = await fs.access(notePath).then(() => true, () => false);
+
+        if (exists) {
+            return notePath;
+        }
+    }
+
+    return null;
+}
+
 async function listFolderNames(dir: string): Promise<string[]>{
     const entries = await fs.readdir(dir, {withFileTypes: true});
     const folders = entries.filter((entry) => entry.isDirectory() && isValidFolderName(entry.name));
@@ -59,7 +76,7 @@ export async function createFolder(name: string): Promise<void> {
 }
 
 // creating the note
-export async function createNote(): Promise<Note> {
+export async function createNote(folder: string | null): Promise<Note> {
     const now = Date.now();
 
     const note: Note = {
@@ -71,7 +88,7 @@ export async function createNote(): Promise<Note> {
         schemaVersion: 1,
     }
 
-    await writeJSON(getPath(note.ID), note);
+    await writeJSON(path.join(getDire(), folder ?? '', `${note.ID}.json`), note);
 
     return note;
 }
