@@ -183,7 +183,13 @@ export async function saveNote(update: Update): Promise<Note> {
 export async function deleteNote(ID: string): Promise<void> {
     assertValidID(ID);
 
-    return enqueue(ID, () => fs.rm(getPath(ID), { force: true }));
+    return enqueue(ID, async () => {
+        const notePath = await findPath(ID);
+
+        if (notePath) {
+            await fs.rm(notePath, {force: true});
+        }
+    });
 }
 
 async function listSummaries(dir: string): Promise<Summary[]> {
