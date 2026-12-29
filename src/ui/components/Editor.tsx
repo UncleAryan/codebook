@@ -27,7 +27,7 @@ export function Editor({ID, onSaved} : Props) {
     const remainingRef = useRef<Update | null>(null);
     
     useEffect(() => {
-        window.api.get(ID).then((note) => {
+        window.api.getNote(ID).then((note) => {
             if (!note) {
                 setStatus('load_failed');
                 return;
@@ -52,7 +52,7 @@ export function Editor({ID, onSaved} : Props) {
 
             if (update) {
                 remainingRef.current = null;
-                window.api.save(update).then(
+                window.api.saveNote(update).then(
                     () => onSaved(), 
                     (error) => console.error('Final save failed too', error),
                 );
@@ -74,7 +74,7 @@ export function Editor({ID, onSaved} : Props) {
         setStatus('saving');
 
         try {
-            await window.api.save(update);
+            await window.api.saveNote(update);
         } catch(error) {
             console.error("Autosave failed", error);
             remainingRef.current ??= update;

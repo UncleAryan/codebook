@@ -74,7 +74,7 @@ export async function writeJSON(finalPath: string, value: unknown): Promise<void
 } 
 
 // get a written note
-export async function get(ID: string): Promise<Note | null> {
+export async function getNote(ID: string): Promise<Note | null> {
     assertValidID(ID);
 
     let raw: string;
@@ -116,9 +116,9 @@ function enqueue<T>(ID: string, operation: () => Promise<T>): Promise<T> {
 }
 
 // saving a note
-export async function save(update: Update): Promise<Note> {
+export async function saveNote(update: Update): Promise<Note> {
     return enqueue(update.ID, async () => {
-        const existing = await get(update.ID);
+        const existing = await getNote(update.ID);
 
         // we promise a Note shape so error is needed if note doesn't exist
         if (!existing) {
@@ -139,20 +139,20 @@ export async function save(update: Update): Promise<Note> {
 }
 
 // deleting a note
-export async function del(ID: string): Promise<void> {
+export async function deleteNote(ID: string): Promise<void> {
     assertValidID(ID);
 
     return enqueue(ID, () => fs.rm(getPath(ID), { force: true }));
 }
 
 // return list of note summaries for sidebar viewing
-export async function list(): Promise<Summary[]> {
+export async function listNotes(): Promise<Summary[]> {
     const names = await fs.readdir(getDir()); 
     const namesJSON = names.filter((name) => name.endsWith('.json'));
     const baseNames = namesJSON.map((name) => path.basename(name, '.json'));
     const IDs = baseNames.filter((ID) => FORMAT.test(ID));
 
-    const notes = await Promise.all(IDs.map((ID) => get(ID).catch((error) => {
+    const notes = await Promise.all(IDs.map((ID) => getNote(ID).catch((error) => {
         console.error(`Skipping note ${ID} because `, error);
         return null;
     })));

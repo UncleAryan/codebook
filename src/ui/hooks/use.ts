@@ -8,7 +8,7 @@ export function use() {
         latestRequest.current++;
         const request = latestRequest.current;
         try {
-            const list = await window.api.list();
+            const list = await window.api.listNotes();
             if (request === latestRequest.current) {
                 setNotes(list);
             }

@@ -1,6 +1,6 @@
 import { ipcMain, type IpcMainInvokeEvent } from "electron";
 import { DEV_SERVER_URL, isDev } from "./util.js";
-import { assertValidID, createNote, del, get, list, save } from "./storage.js";
+import { assertValidID, createNote, deleteNote, getNote, listNotes, saveNote } from "./storage.js";
 
 import { listBooks, chooseBook, openBook, deleteBook } from "./books.js";
 
@@ -8,20 +8,20 @@ const MAX_TITLE_LEN = 200;
 const MAX_CONTENT_LEN = 1_000_000;
 
 export function registerHandlers(): void {
-    handle('notes:list', () => list());
+    handle('notes:list', () => listNotes());
 
     handle('notes:get', (ID) => {
         assertValidID(ID);
-        return get(ID);
+        return getNote(ID);
     });
 
-    handle('notes:createNote', () => createNote());
+    handle('notes:create', () => createNote());
 
-    handle('notes:save', (update) => save(parseNoteUpdate(update)));
+    handle('notes:save', (update) => saveNote(parseNoteUpdate(update)));
 
-    handle('notes:del', (ID) => {
+    handle('notes:delete', (ID) => {
         assertValidID(ID);
-        return del(ID);
+        return deleteNote(ID);
     });
 
     handle('books:list', () => listBooks());

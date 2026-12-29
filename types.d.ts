@@ -27,12 +27,13 @@ type Book = {
 
 // API calls for now
 interface API {
-    list: () => Promise<Summary[]>;
-    get: (ID: string) => Promise<Note | null>;
+    listNotes: () => Promise<Summary[]>;
+    getNote: (ID: string) => Promise<Note | null>;
     createNote: () => Promise<Note>;
     
-    save: (update: Update) => Promise<Note>;
-    del: (ID: string) => Promise<void>;
+    
+    saveNote: (update: Update) => Promise<Note>;
+    deleteNote: (ID: string) => Promise<void>;
 
     listBooks: () => Promise<Book[]>;
     chooseBook: () => Promise<Book | null>;

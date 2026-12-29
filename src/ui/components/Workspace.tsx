@@ -17,7 +17,7 @@ export function Workspace({ book, onClose } : Props) {
         let note: Note;
 
         try {
-            note = await window.api.create();
+            note = await window.api.createNote();
         } catch (error) {
             console.error('Could not create note', error);
             return;
@@ -33,7 +33,7 @@ export function Workspace({ book, onClose } : Props) {
         }
 
         try {
-            await window.api.del(ID);
+            await window.api.deleteNote(ID);
         } catch(error) {
             console.error('Could not delete note', error);
         }
