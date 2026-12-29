@@ -159,21 +159,23 @@ function enqueue<T>(ID: string, operation: () => Promise<T>): Promise<T> {
 // saving a note
 export async function saveNote(update: Update): Promise<Note> {
     return enqueue(update.ID, async () => {
-        const existing = await getNote(update.ID);
+        const notePath = await findPath(update.ID);
+        const existing = notePath ? await readNote(notePath) : null;
 
         // we promise a Note shape so error is needed if note doesn't exist
-        if (!existing) {
+        if (!existing || !notePath) {
             throw new Error('Note not found');
         }
 
         const note: Note = {
             ...existing,
             title: update.title,
-            content: update.content,
+            content: update.content, 
             modified: Date.now(),
         };
 
-        await writeJSON(getPath(note.ID), note);
+
+        await writeJSON(notePath, note);
 
         return note;
     });
