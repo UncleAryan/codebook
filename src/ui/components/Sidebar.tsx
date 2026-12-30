@@ -22,15 +22,35 @@ type Props = {
 export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNoteID, sortKey, onSelectFolder, onSelectNote, onCreateFolder, onCreateNote, onDelete, onSortChange, onClose }: Props) {
     const [namingFolder, setNamingFolder] = useState(false);
     
-    const sortedNotes = [...notes].sort((a, b) => {
-        if (sortKey === 'alphabetical') {
-            return (a.title || 'Untitled').localeCompare(b.title || 'Untitled');
-        }
-        if (sortKey === 'date') {
-            return new Date(b.modified).getTime() - new Date(a.modified).getTime();
-        }
-        return 0;
-    });
+    const sortedFolders = [...folders].sort((a, b) => a.name.localeCompare(b.name));
+
+    function sortNotes(unsorted: Summary[]) {
+        const sortedNotes = [...unsorted].sort((a, b) => {
+            if (sortKey === 'alphabetical') {
+                const sortedAlpha = (a.title || 'Untitled').localeCompare(b.title || 'Untitled');
+                return sortedAlpha;
+            }
+            if (sortKey === 'date') {
+                const sortedChrono = new Date(b.modified).getTime() - new Date(a.modified).getTime();
+                return sortedChrono;
+            }
+
+            return 0;
+        });
+
+        return sortedNotes;
+    }
+
+    function renderNotes(unsorted: Summary[]) {
+        const sortedNotes = sortNotes(unsorted).map((note) => (
+            <li>
+                <button className="note-title" aria-current={note.ID === selectedNoteID} onClick={() => onSelectNote(note.ID)}>{note.title || 'Untitled'}</button>
+                <button className="note-delete" aria-label={`Delete ${note.title || 'Untitled'}`} onClick={() => onDelete(note.ID)}>Delete</button>
+            </li>
+        ));
+
+        return sortedNotes;
+    }
     
     return (
         <aside className="sidebar">
@@ -56,13 +76,20 @@ export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNo
             </div>
 
             <ul className="note-list">
-                {sortedNotes.map((note) => (
-                    <li key={note.ID} className={note.ID === selectedNoteID ? 'note-item selected' : 'note-item'}>
-                        <button className="note-title" aria-current={note.ID === selectedNoteID} onClick={() => onSelectNote(note.ID)}>{note.title || 'Untitled'}</button>
+                {sortedFolders.map((folder) => (
+                    <li key={folder.name}>
+                        <button className={folder.name === selectedFolderID ? 'folder-name selected' : 'folder-name'}
+                                aria-pressed={folder.name === selectedFolderID}
+                                onClick={() => onSelectFolder(folder.name)}
+                        >
+                            {folder.name}
+                        </button>
 
-                        <button className="note-delete" aria-label={`Delete ${note.title || 'Untitled'}`} onClick={() => onDelete(note.ID)}>Delete Note</button>
+                        <ul className="folder-notes">{renderNotes(folder.notes)}</ul>
                     </li>
                 ))}
+
+                {renderNotes(notes)}
             </ul>
 
             <button className="close-book" onClick={onClose}>Back to start</button>
