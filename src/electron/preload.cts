@@ -3,9 +3,11 @@
 import electron = require('electron');
 
 const api: API = {
+    createFolder: (name) => electron.ipcRenderer.invoke('folders:create', name),
+
     listNotes: () => electron.ipcRenderer.invoke('notes:list'),
     getNote: (ID) => electron.ipcRenderer.invoke('notes:get', ID),
-    createNote: () => electron.ipcRenderer.invoke('notes:create'),
+    createNote: (folder) => electron.ipcRenderer.invoke('notes:create', folder),
     saveNote: (update) => electron.ipcRenderer.invoke('notes:save', update),
     deleteNote: (ID) => electron.ipcRenderer.invoke('notes:delete', ID),
 
