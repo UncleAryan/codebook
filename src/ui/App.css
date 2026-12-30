@@ -293,3 +293,62 @@
     white-space: nowrap;
     flex-shrink: 0;
 }
+
+.sidebar-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.sidebar-actions button {
+    flex: 1;
+}
+
+.folder-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.folder-form input {
+    padding: 8px;
+    border: 1px solid rgba(128, 128, 128, 0.5);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.folder-form p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.folder-name {
+    width: 100%;
+    padding: 8px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: bold;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.folder-name:focus-visible {
+    outline-offset: -2px;
+}
+
+.folder-name.selected {
+    background: rgba(100, 255, 255, 0.2);
+}
+
+.folder-notes {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 16px;
+}

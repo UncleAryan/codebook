@@ -43,7 +43,7 @@ export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNo
 
     function renderNotes(unsorted: Summary[]) {
         const sortedNotes = sortNotes(unsorted).map((note) => (
-            <li>
+            <li key={note.ID} className={note.ID === selectedNoteID ? 'note-item selected' : 'note-item'}>
                 <button className="note-title" aria-current={note.ID === selectedNoteID} onClick={() => onSelectNote(note.ID)}>{note.title || 'Untitled'}</button>
                 <button className="note-delete" aria-label={`Delete ${note.title || 'Untitled'}`} onClick={() => onDelete(note.ID)}>Delete</button>
             </li>
@@ -55,9 +55,9 @@ export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNo
     return (
         <aside className="sidebar">
             <h2 className="book-name">{bookName}</h2>
-            <div>
+            <div className="sidebar-actions">
                 <button className="new-note" onClick={onCreateNote}>New note</button>
-                <button className="new-folder" onClick={() => setNamingFolder(true)}>New Folder</button>
+                <button className="new-note" onClick={() => setNamingFolder(true)}>New folder</button>
             </div>
 
             {namingFolder && <NewFolderForm onCreate={onCreateFolder} onClose={() => setNamingFolder(false)} />}
