@@ -8,6 +8,7 @@ import { TrashIcon } from "./TrashIcon";
 // sidebar only gets notes summary then user can click on each to get more
 type Props = {
     bookName: string;
+    bookPath: string;
     folders: Folder[];
     notes: Summary[];
     selectedNoteID: string | null;
