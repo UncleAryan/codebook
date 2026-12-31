@@ -39,6 +39,7 @@ interface API {
     createNote: (folder: string | null) => Promise<Note>;
     saveNote: (update: Update) => Promise<Note>;
     deleteNote: (ID: string) => Promise<void>;
+    moveNote: (ID: string, folder: string | null) => Promise<void>;
 
     listBooks: () => Promise<Book[]>;
     chooseBook: () => Promise<Book | null>;

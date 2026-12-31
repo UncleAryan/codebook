@@ -1,6 +1,6 @@
 import { ipcMain, type IpcMainInvokeEvent } from "electron";
 import { DEV_SERVER_URL, isDev } from "./util.js";
-import { assertValidID, assertValidFolderName, createFolder, createNote, deleteFolder, deleteNote, getNote, listNotes, saveNote } from "./storage.js";
+import { assertValidID, assertValidFolderName, createFolder, createNote, deleteFolder, deleteNote, getNote, listNotes, moveNote, saveNote } from "./storage.js";
 
 import { listBooks, chooseBook, openBook, deleteBook } from "./books.js";
 
@@ -37,6 +37,14 @@ export function registerHandlers(): void {
     handle('notes:delete', (ID) => {
         assertValidID(ID);
         return deleteNote(ID);
+    });
+
+    handle('notes:move', (ID, folder) => {
+        assertValidID(ID);
+        if (folder !== null) {
+            assertValidFolderName(folder);
+        }
+        return moveNote(ID, folder);
     });
 
     handle('books:list', () => listBooks());

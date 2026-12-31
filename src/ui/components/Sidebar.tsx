@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type DragEvent } from "react";
 import { NewFolderForm } from "./NewFolderForm";
 
 // sidebar only gets notes summary then user can click on each to get more
@@ -15,13 +15,16 @@ type Props = {
     onCreateFolder: (name: string) => Promise<void>;
     onDelete: (ID: string) => void;
     onDeleteFolder: (name: string) => void;
+    onMoveNote: (ID: string, folder: string | null) => void;
     onSortChange: (sortKey: string) => void;
     onClose: () => void;
 };
 
+const NOTE_DRAG_TYPE = 'application/x-codebook-note';
 
-export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNoteID, sortKey, onSelectFolder, onSelectNote, onCreateFolder, onCreateNote, onDelete, onDeleteFolder, onSortChange, onClose }: Props) {
+export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNoteID, sortKey, onSelectFolder, onSelectNote, onCreateFolder, onCreateNote, onDelete, onDeleteFolder, onMoveNote, onSortChange, onClose }: Props) {
     const [namingFolder, setNamingFolder] = useState(false);
+    const [dropTarget, setDropTarget] = useState<string | null | undefined>(undefined);
     
     const sortedFolders = [...folders].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -42,9 +45,50 @@ export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNo
         return sortedNotes;
     }
 
+    function handleDragStart(event: DragEvent, noteID: string) {
+        event.dataTransfer.setData(NOTE_DRAG_TYPE, noteID);
+        event.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleDragOver(event: DragEvent, folder: string | null) {
+        if (!event.dataTransfer.types.includes(NOTE_DRAG_TYPE)) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+        setDropTarget(folder);
+    }
+
+    function handleDragLeave(event: DragEvent) {
+        const isStillInsideList = event.currentTarget.contains(event.relatedTarget as Node | null);
+
+        if (!isStillInsideList) {
+            setDropTarget(undefined);
+        }
+    }
+
+    function handleDrop(event: DragEvent, folder: string | null) {
+        const noteID = event.dataTransfer.getData(NOTE_DRAG_TYPE);
+
+        if (!noteID) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+        setDropTarget(undefined);
+        onMoveNote(noteID, folder);
+    }
+
     function renderNotes(unsorted: Summary[]) {
         const sortedNotes = sortNotes(unsorted).map((note) => (
-            <li key={note.ID} className={note.ID === selectedNoteID ? 'note-item selected' : 'note-item'}>
+            <li key={note.ID}
+                className={note.ID === selectedNoteID ? 'note-item selected' : 'note-item'}
+                draggable
+                onDragStart={(event) => handleDragStart(event, note.ID)}
+                onDragEnd={() => setDropTarget(undefined)}
+            >
                 <button className="note-title" aria-current={note.ID === selectedNoteID} onClick={() => onSelectNote(note.ID)}>{note.title || 'Untitled'}</button>
                 <button className="delete-button" aria-label={`Delete ${note.title || 'Untitled'}`} onClick={() => onDelete(note.ID)}>Delete</button>
             </li>
@@ -76,9 +120,17 @@ export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNo
                 </select>
             </div>
 
-            <ul className="note-list">
+            <ul className={dropTarget === null ? 'note-list drop-target' : 'note-list'}
+                onDragOver={(event) => handleDragOver(event, null)}
+                onDragLeave={handleDragLeave}
+                onDrop={(event) => handleDrop(event, null)}
+            >
                 {sortedFolders.map((folder) => (
-                    <li key={folder.name}>
+                    <li key={folder.name}
+                        className={dropTarget === folder.name ? 'folder-item drop-target' : 'folder-item'}
+                        onDragOver={(event) => handleDragOver(event, folder.name)}
+                        onDrop={(event) => handleDrop(event, folder.name)}
+                    >
                         <div className="folder-row">
                             <button className={folder.name === selectedFolderID ? 'folder-name selected' : 'folder-name'}
                                     aria-pressed={folder.name === selectedFolderID}

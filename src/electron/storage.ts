@@ -199,6 +199,18 @@ export async function deleteNote(ID: string): Promise<void> {
     });
 }
 
+export async function moveNote(ID: string, folder: string | null): Promise<void> {
+    return enqueue(ID, async () => {
+        const currentPath = await findPath(ID);
+
+        if (!currentPath) {
+            throw new Error('Note not found');
+        }
+
+        await fs.rename(currentPath, path.join(getDir(), folder ?? '', `${ID}.json`));
+    });
+}
+
 async function listSummaries(dir: string): Promise<Summary[]> {
     const names = await fs.readdir(dir);
     const noteNames = names.filter((name) => name.endsWith('.json') && FORMAT.test(path.basename(name, '.json')));

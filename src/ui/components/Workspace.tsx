@@ -58,6 +58,16 @@ export function Workspace({ book, onClose } : Props) {
         await refresh();
     }
 
+    async function handleMoveNote(ID: string, folder: string | null) {
+        try {
+            await window.api.moveNote(ID, folder);
+        } catch (error) {
+            console.error('Could not move note', error);
+        }
+
+        await refresh();
+    }
+
     async function handleDelete(ID: string) {
         if (selectedID === ID) {
             setSelectedID(null);
@@ -87,6 +97,7 @@ export function Workspace({ book, onClose } : Props) {
                 onCreateNote={handleCreate}
                 onDelete={handleDelete}
                 onDeleteFolder={handleDeleteFolder}
+                onMoveNote={handleMoveNote}
                 sortKey={sortKey}
                 onSortChange={onSortChange}
                 onClose={onClose}
