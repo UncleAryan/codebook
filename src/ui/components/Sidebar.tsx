@@ -1,5 +1,8 @@
 import { useState, type DragEvent } from "react";
 import { NewFolderForm } from "./NewFolderForm";
+import { FilePlusIcon } from "./FilePlusIcon";
+import { FolderPlusIcon } from "./FolderPlusIcon";
+import { TrashIcon } from "./TrashIcon";
 
 // sidebar only gets notes summary then user can click on each to get more
 type Props = {
@@ -90,7 +93,7 @@ export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNo
                 onDragEnd={() => setDropTarget(undefined)}
             >
                 <button className="note-title" aria-current={note.ID === selectedNoteID} onClick={() => onSelectNote(note.ID)}>{note.title || 'Untitled'}</button>
-                <button className="delete-button" aria-label={`Delete ${note.title || 'Untitled'}`} onClick={() => onDelete(note.ID)}>Delete</button>
+                <button className="delete-button" aria-label={`Delete ${note.title || 'Untitled'}`} title="Delete note" onClick={() => onDelete(note.ID)}><TrashIcon /></button>
             </li>
         ));
 
@@ -101,8 +104,12 @@ export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNo
         <aside className="sidebar">
             <h2 className="book-name">{bookName}</h2>
             <div className="sidebar-actions">
-                <button className="new-note" onClick={onCreateNote}>New note</button>
-                <button className="new-note" onClick={() => setNamingFolder(true)}>New folder</button>
+                <button className="new-note" aria-label="New note" title="New note" onClick={onCreateNote}>
+                    <FilePlusIcon />
+                </button>
+                <button className="new-note" aria-label="New folder" title="New folder" onClick={() => setNamingFolder(true)}>
+                    <FolderPlusIcon />
+                </button>
             </div>
 
             {namingFolder && <NewFolderForm onCreate={onCreateFolder} onClose={() => setNamingFolder(false)} />}
@@ -138,7 +145,7 @@ export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNo
                             >
                                 {folder.name}
                             </button>
-                            <button className="delete-button" aria-label={`Delete folder ${folder.name}`} onClick={() => onDeleteFolder(folder.name)}>Delete</button>
+                            <button className="delete-button" aria-label={`Delete folder ${folder.name}`} title="Delete folder" onClick={() => onDeleteFolder(folder.name)}><TrashIcon /></button>
                         </div>
                         <ul className="folder-notes">{renderNotes(folder.notes)}</ul>
                     </li>
