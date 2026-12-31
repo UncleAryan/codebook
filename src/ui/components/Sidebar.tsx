@@ -1,5 +1,6 @@
 import { useState, type DragEvent } from "react";
 import { NewFolderForm } from "./NewFolderForm";
+import { ChevronIcon } from "./ChevronIcon";
 import { FilePlusIcon } from "./FilePlusIcon";
 import { FolderPlusIcon } from "./FolderPlusIcon";
 import { TrashIcon } from "./TrashIcon";
@@ -27,6 +28,7 @@ const NOTE_DRAG_TYPE = 'application/x-codebook-note';
 
 export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNoteID, sortKey, onSelectFolder, onSelectNote, onCreateFolder, onCreateNote, onDelete, onDeleteFolder, onMoveNote, onSortChange, onClose }: Props) {
     const [namingFolder, setNamingFolder] = useState(false);
+    const [collapsedFolders, setCollapsedFolders] = useState<string[]>([]);
     const [dropTarget, setDropTarget] = useState<string | null | undefined>(undefined);
     
     const sortedFolders = [...folders].sort((a, b) => a.name.localeCompare(b.name));
@@ -46,6 +48,26 @@ export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNo
         });
 
         return sortedNotes;
+    }
+
+    function expandFolder(folderName: string) {
+        setCollapsedFolders(collapsedFolders.filter((name) => name !== folderName));
+    }
+
+    function toggleFolder(folderName: string) {
+        if (collapsedFolders.includes(folderName)) {
+            expandFolder(folderName);
+        } else {
+            setCollapsedFolders([...collapsedFolders, folderName]);
+        }
+    }
+
+    function handleCreateNote() {
+        if (selectedFolderID) {
+            expandFolder(selectedFolderID);
+        }
+
+        onCreateNote();
     }
 
     function handleDragStart(event: DragEvent, noteID: string) {
@@ -104,7 +126,7 @@ export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNo
         <aside className="sidebar">
             <h2 className="book-name">{bookName}</h2>
             <div className="sidebar-actions">
-                <button className="new-note" aria-label="New note" title="New note" onClick={onCreateNote}>
+                <button className="new-note" aria-label="New note" title="New note" onClick={handleCreateNote}>
                     <FilePlusIcon />
                 </button>
                 <button className="new-note" aria-label="New folder" title="New folder" onClick={() => setNamingFolder(true)}>
@@ -139,6 +161,13 @@ export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNo
                         onDrop={(event) => handleDrop(event, folder.name)}
                     >
                         <div className="folder-row">
+                            <button className="folder-toggle"
+                                    aria-label={`Show notes in ${folder.name}`}
+                                    aria-expanded={!collapsedFolders.includes(folder.name)}
+                                    onClick={() => toggleFolder(folder.name)}
+                            >
+                                <ChevronIcon />
+                            </button>
                             <button className={folder.name === selectedFolderID ? 'folder-name selected' : 'folder-name'}
                                     aria-pressed={folder.name === selectedFolderID}
                                     onClick={() => onSelectFolder(folder.name)}
@@ -147,7 +176,7 @@ export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNo
                             </button>
                             <button className="delete-button" aria-label={`Delete folder ${folder.name}`} title="Delete folder" onClick={() => onDeleteFolder(folder.name)}><TrashIcon /></button>
                         </div>
-                        <ul className="folder-notes">{renderNotes(folder.notes)}</ul>
+                        {!collapsedFolders.includes(folder.name) && <ul className="folder-notes">{renderNotes(folder.notes)}</ul>}
                     </li>
                 ))}
 

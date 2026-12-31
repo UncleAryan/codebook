@@ -339,6 +339,24 @@
     align-items: center;
 }
 
+.folder-toggle {
+    display: flex;
+    padding: 8px 4px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.folder-toggle:hover {
+    background: rgba(128, 128, 128, 0.2);
+}
+
+.folder-toggle[aria-expanded="false"] svg {
+    transform: rotate(-90deg);
+}
+
 .folder-name {
     flex: 1;
     padding: 8px;
@@ -355,7 +373,7 @@
     white-space: nowrap;
 }
 
-.folder-name:focus-visible {
+.folder-name:focus-visible, .folder-toggle:focus-visible {
     outline-offset: -2px;
 }
 
@@ -370,5 +388,5 @@
 .folder-notes {
     list-style: none;
     margin: 0;
-    padding: 0 0 0 16px;
+    padding: 0 0 0 32px;
 }
