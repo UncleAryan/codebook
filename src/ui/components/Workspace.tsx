@@ -37,6 +37,27 @@ export function Workspace({ book, onClose } : Props) {
         setSelectedFolder(name === selectedFolder ? null : name);
     }
 
+    async function handleDeleteFolder(folderName: string) {
+        const deletedFolder = folders.find((folder) => folder.name === folderName);
+        const isOpenNoteInFolder = deletedFolder?.notes.some((note) => note.ID === selectedID);
+
+        if (isOpenNoteInFolder) {
+            setSelectedID(null);
+        }
+
+        if (selectedFolder === folderName) {
+            setSelectedFolder(null);
+        }
+
+        try {
+            await window.api.deleteFolder(folderName);
+        } catch (error) {
+            console.error('Could not delete folder', error);
+        }
+
+        await refresh();
+    }
+
     async function handleDelete(ID: string) {
         if (selectedID === ID) {
             setSelectedID(null);
@@ -65,6 +86,7 @@ export function Workspace({ book, onClose } : Props) {
                 onCreateFolder={handleCreateFolder}
                 onCreateNote={handleCreate}
                 onDelete={handleDelete}
+                onDeleteFolder={handleDeleteFolder}
                 sortKey={sortKey}
                 onSortChange={onSortChange}
                 onClose={onClose}

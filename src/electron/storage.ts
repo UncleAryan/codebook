@@ -1,3 +1,4 @@
+import { shell } from 'electron';
 import path from "node:path";
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
@@ -73,6 +74,10 @@ export function assertValidFolderName(name: unknown): asserts name is string {
 // creating a folder
 export async function createFolder(name: string): Promise<void> {
     await fs.mkdir(path.join(getDir(), name));
+}
+
+export async function deleteFolder(name: string): Promise<void> {
+    await shell.trashItem(path.join(getDir(), name));
 }
 
 // creating the note

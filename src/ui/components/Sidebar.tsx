@@ -14,12 +14,13 @@ type Props = {
     onCreateNote: () => void;
     onCreateFolder: (name: string) => Promise<void>;
     onDelete: (ID: string) => void;
+    onDeleteFolder: (name: string) => void;
     onSortChange: (sortKey: string) => void;
     onClose: () => void;
 };
 
 
-export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNoteID, sortKey, onSelectFolder, onSelectNote, onCreateFolder, onCreateNote, onDelete, onSortChange, onClose }: Props) {
+export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNoteID, sortKey, onSelectFolder, onSelectNote, onCreateFolder, onCreateNote, onDelete, onDeleteFolder, onSortChange, onClose }: Props) {
     const [namingFolder, setNamingFolder] = useState(false);
     
     const sortedFolders = [...folders].sort((a, b) => a.name.localeCompare(b.name));
@@ -45,7 +46,7 @@ export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNo
         const sortedNotes = sortNotes(unsorted).map((note) => (
             <li key={note.ID} className={note.ID === selectedNoteID ? 'note-item selected' : 'note-item'}>
                 <button className="note-title" aria-current={note.ID === selectedNoteID} onClick={() => onSelectNote(note.ID)}>{note.title || 'Untitled'}</button>
-                <button className="note-delete" aria-label={`Delete ${note.title || 'Untitled'}`} onClick={() => onDelete(note.ID)}>Delete</button>
+                <button className="delete-button" aria-label={`Delete ${note.title || 'Untitled'}`} onClick={() => onDelete(note.ID)}>Delete</button>
             </li>
         ));
 
@@ -78,13 +79,15 @@ export function Sidebar({ bookName, folders, notes, selectedFolderID, selectedNo
             <ul className="note-list">
                 {sortedFolders.map((folder) => (
                     <li key={folder.name}>
-                        <button className={folder.name === selectedFolderID ? 'folder-name selected' : 'folder-name'}
-                                aria-pressed={folder.name === selectedFolderID}
-                                onClick={() => onSelectFolder(folder.name)}
-                        >
-                            {folder.name}
-                        </button>
-
+                        <div className="folder-row">
+                            <button className={folder.name === selectedFolderID ? 'folder-name selected' : 'folder-name'}
+                                    aria-pressed={folder.name === selectedFolderID}
+                                    onClick={() => onSelectFolder(folder.name)}
+                            >
+                                {folder.name}
+                            </button>
+                            <button className="delete-button" aria-label={`Delete folder ${folder.name}`} onClick={() => onDeleteFolder(folder.name)}>Delete</button>
+                        </div>
                         <ul className="folder-notes">{renderNotes(folder.notes)}</ul>
                     </li>
                 ))}

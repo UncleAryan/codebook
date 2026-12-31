@@ -46,6 +46,7 @@ interface API {
     deleteBook: (path: string) => Promise<void>;
 
     createFolder: (name:string) => Promise<void>;
+    deleteFolder: (name: string) => Promise<void>;
 }
 
 // adding API to browser's Window type
