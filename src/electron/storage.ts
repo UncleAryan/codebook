@@ -1,9 +1,15 @@
+import { shell } from 'electron';
 import path from "node:path";
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 
 // groups 8-4-4-4-12 hex UUID
 const FORMAT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+// folder naming format and rules
+const MAX_FOLDER_NAME_LEN = 100;
+const FORBIDDEN_CHARS = /[<>:"/\\|?*\p{Cc}]/u;
+const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
 
 // returns note's directory
 let bookDir: string | null = null;
@@ -25,11 +31,32 @@ export async function openDir(dir: string): Promise<void> {
     bookDir = dir;
 }
 
-// returns note's path
-function getPath(id: string): string {
-    const notePath = path.join(getDir(), `${id}.json`);
+async function findPath(ID: string): Promise<string | null> {
+    const dir = getDir();
+    const folderNames = await listFolderNames(dir);
+    const parents = [dir, ...folderNames.map((name) => path.join(dir, name))];
 
-    return notePath;
+    for (const parent of parents) {
+        const notePath = path.join(parent, `${ID}.json`);
+        const exists = await fs.access(notePath).then(() => true, () => false);
+
+        if (exists) {
+            return notePath;
+        }
+    }
+
+    return null;
+}
+
+async function listFolderNames(dir: string): Promise<string[]>{
+    const entries = await fs.readdir(dir, {withFileTypes: true});
+    const folders = entries.filter((entry) => entry.isDirectory() && isValidFolderName(entry.name));
+
+    return folders.map((entry) => entry.name);
+}
+
+function isValidFolderName(name: string): boolean {
+    return name.length > 0 && name.length <= MAX_FOLDER_NAME_LEN && name === name.trim() && !name.startsWith('.') && !name.endsWith('.') && !FORBIDDEN_CHARS.test(name) && !WINDOWS_RESERVED.test(name);
 }
 
 export function assertValidID(ID: unknown): asserts ID is string {
@@ -38,11 +65,23 @@ export function assertValidID(ID: unknown): asserts ID is string {
     }
 }
 
-// creating a folder
+export function assertValidFolderName(name: unknown): asserts name is string {
+    if (typeof name !== 'string' || !isValidFolderName(name)) {
+        throw new Error('Invalid folder name');
+    }
+}
 
+// creating a folder
+export async function createFolder(name: string): Promise<void> {
+    await fs.mkdir(path.join(getDir(), name));
+}
+
+export async function deleteFolder(name: string): Promise<void> {
+    await shell.trashItem(path.join(getDir(), name));
+}
 
 // creating the note
-export async function createNote(): Promise<Note> {
+export async function createNote(folder: string | null): Promise<Note> {
     const now = Date.now();
 
     const note: Note = {
@@ -54,7 +93,7 @@ export async function createNote(): Promise<Note> {
         schemaVersion: 1,
     }
 
-    await writeJSON(getPath(note.ID), note);
+    await writeJSON(path.join(getDir(), folder ?? '', `${note.ID}.json`), note);
 
     return note;
 }
@@ -73,15 +112,13 @@ export async function writeJSON(finalPath: string, value: unknown): Promise<void
     }
 } 
 
-// get a written note
-export async function getNote(ID: string): Promise<Note | null> {
-    assertValidID(ID);
-
+// read a written note from its path given
+export async function readNote(notePath: string): Promise<Note | null> {
     let raw: string;
     let note: Note;
 
     try {
-        raw = await fs.readFile(getPath(ID), 'utf-8');
+        raw = await fs.readFile(notePath, 'utf-8');
         note = JSON.parse(raw) as Note;
     } catch(error)  {
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
@@ -94,7 +131,16 @@ export async function getNote(ID: string): Promise<Note | null> {
         throw new Error('Invalid note');
     }
 
-    return {...note, ID};
+    return {...note, ID: path.basename(notePath, '.json')};
+}
+
+// get a written note using readNote()
+export async function getNote(ID: string): Promise<Note | null> {
+    assertValidID(ID);
+
+    const notePath = await findPath(ID);
+    
+    return notePath ? readNote(notePath) : null;
 }
 
 // using queue to map one promise per note to avoid save/del running on a ID at same time
@@ -118,21 +164,23 @@ function enqueue<T>(ID: string, operation: () => Promise<T>): Promise<T> {
 // saving a note
 export async function saveNote(update: Update): Promise<Note> {
     return enqueue(update.ID, async () => {
-        const existing = await getNote(update.ID);
+        const notePath = await findPath(update.ID);
+        const existing = notePath ? await readNote(notePath) : null;
 
         // we promise a Note shape so error is needed if note doesn't exist
-        if (!existing) {
+        if (!existing || !notePath) {
             throw new Error('Note not found');
         }
 
         const note: Note = {
             ...existing,
             title: update.title,
-            content: update.content,
+            content: update.content, 
             modified: Date.now(),
         };
 
-        await writeJSON(getPath(note.ID), note);
+
+        await writeJSON(notePath, note);
 
         return note;
     });
@@ -151,20 +199,55 @@ export async function deleteNote(ID: string): Promise<void> {
     });
 }
 
-// return list of note summaries for sidebar viewing
-export async function listNotes(): Promise<Summary[]> {
-    const names = await fs.readdir(getDir()); 
-    const namesJSON = names.filter((name) => name.endsWith('.json'));
-    const baseNames = namesJSON.map((name) => path.basename(name, '.json'));
-    const IDs = baseNames.filter((ID) => FORMAT.test(ID));
+export async function moveNote(ID: string, folder: string | null): Promise<void> {
+    return enqueue(ID, async () => {
+        const currentPath = await findPath(ID);
 
-    const notes = await Promise.all(IDs.map((ID) => getNote(ID).catch((error) => {
-        console.error(`Skipping note ${ID} because `, error);
+        if (!currentPath) {
+            throw new Error('Note not found');
+        }
+
+        await fs.rename(currentPath, path.join(getDir(), folder ?? '', `${ID}.json`));
+    });
+}
+
+async function listSummaries(dir: string): Promise<Summary[]> {
+    const names = await fs.readdir(dir);
+    const noteNames = names.filter((name) => name.endsWith('.json') && FORMAT.test(path.basename(name, '.json')));
+
+    const notes = await Promise.all(noteNames.map((name) => readNote(path.join(dir, name)).catch((error) => {
+        console.error(`Skipping note ${name} because `, error);
         return null;
     })));
-    
+
     const notNullNotes = notes.filter((note) => note !== null);
     const summaries: Summary[] = notNullNotes.map(({ID, title, modified}) => ({ID, title, modified}));
-
+    
     return summaries;
+}
+
+export async function listNotes(): Promise<BookContents> {
+    const dir = getDir();
+    const folderNames = await listFolderNames(dir);
+
+    const folders = await Promise.all(folderNames.map(async (name) => {
+        try {
+            const folder: Folder = {
+                name: name,
+                notes: await listSummaries(path.join(dir, name))
+            };
+
+            return folder;
+        } catch (error) {
+            console.error(`Skipping folder ${name} because `, error);
+            return null;
+        }
+    }));
+
+    const bookContents: BookContents = {
+        folders: folders.filter((folder) => folder !== null),
+        notes: await listSummaries(dir)
+    };
+
+    return bookContents;
 }

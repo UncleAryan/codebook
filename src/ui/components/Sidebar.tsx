@@ -10,15 +10,21 @@ type Props = {
     bookName: string;
     folders: Folder[];
     notes: Summary[];
-    selectedID: string | null;
+    selectedNoteID: string | null;
+    selectedFolderID: string | null; 
     sortKey: string;
-    onSelect: (ID: string) => void;
-    onCreate: () => void;
+    onSelectNote: (ID: string) => void;
+    onSelectFolder: (name: string) => void;
+    onCreateNote: () => void;
+    onCreateFolder: (name: string) => Promise<void>;
     onDelete: (ID: string) => void;
+    onDeleteFolder: (name: string) => void;
+    onMoveNote: (ID: string, folder: string | null) => void;
     onSortChange: (sortKey: string) => void;
     onClose: () => void;
 };
 
+const NOTE_DRAG_TYPE = 'application/x-codebook-note';
 
 export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, selectedNoteID, sortKey, onSelectFolder, onSelectNote, onCreateFolder, onCreateNote, onDelete, onDeleteFolder, onMoveNote, onSortChange, onClose }: Props) {
     const [namingFolder, setNamingFolder] = useState(false);
@@ -129,7 +135,17 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
     return (
         <aside className="sidebar">
             <h2 className="book-name">{bookName}</h2>
-            <button className="new-note" onClick={onCreate}>New note</button>
+            <div className="sidebar-actions">
+                <button className="new-note" aria-label="New note" title="New note" onClick={handleCreateNote}>
+                    <FilePlusIcon />
+                </button>
+                <button className="new-note" aria-label="New folder" title="New folder" onClick={() => setNamingFolder(true)}>
+                    <FolderPlusIcon />
+                </button>
+            </div>
+
+            {namingFolder && <NewFolderForm onCreate={onCreateFolder} onClose={() => setNamingFolder(false)} />}
+            
             <div className="filter-bar">
                 <label className="filter-label" htmlFor="sort-select">Sort</label>
                 <select
@@ -173,6 +189,8 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
                         {!collapsedFolders.includes(folder.name) && <ul className="folder-notes">{renderNotes(folder.notes)}</ul>}
                     </li>
                 ))}
+
+                {renderNotes(notes)}
             </ul>
 
             <button className="close-book" onClick={onClose}>Back to start</button>

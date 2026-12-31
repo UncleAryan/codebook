@@ -9,7 +9,8 @@ type Props = {
 };
 
 export function Workspace({ book, onClose } : Props) {
-    const { notes, refresh } = use();
+    const { folders, notes, refresh } = use();
+    const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
     const [selectedID, setSelectedID] = useState<string | null>(null);
     const [sortKey, onSortChange] = useState<string>("alphabetical");
 
@@ -17,7 +18,7 @@ export function Workspace({ book, onClose } : Props) {
         let note: Note;
 
         try {
-            note = await window.api.createNote();
+            note = await window.api.createNote(selectedFolder);
         } catch (error) {
             console.error('Could not create note', error);
             return;
@@ -25,6 +26,46 @@ export function Workspace({ book, onClose } : Props) {
         
         await refresh();
         setSelectedID(note.ID);
+    }
+
+    async function handleCreateFolder(name: string) {
+        await window.api.createFolder(name);
+        await refresh();
+    }
+
+    function handleSelectFolder(name: string) {
+        setSelectedFolder(name === selectedFolder ? null : name);
+    }
+
+    async function handleDeleteFolder(folderName: string) {
+        const deletedFolder = folders.find((folder) => folder.name === folderName);
+        const isOpenNoteInFolder = deletedFolder?.notes.some((note) => note.ID === selectedID);
+
+        if (isOpenNoteInFolder) {
+            setSelectedID(null);
+        }
+
+        if (selectedFolder === folderName) {
+            setSelectedFolder(null);
+        }
+
+        try {
+            await window.api.deleteFolder(folderName);
+        } catch (error) {
+            console.error('Could not delete folder', error);
+        }
+
+        await refresh();
+    }
+
+    async function handleMoveNote(ID: string, folder: string | null) {
+        try {
+            await window.api.moveNote(ID, folder);
+        } catch (error) {
+            console.error('Could not move note', error);
+        }
+
+        await refresh();
     }
 
     async function handleDelete(ID: string) {
@@ -40,7 +81,6 @@ export function Workspace({ book, onClose } : Props) {
         
         await refresh();
     }
-
     
 
     return (
@@ -50,10 +90,15 @@ export function Workspace({ book, onClose } : Props) {
                 bookPath={book.path}
                 folders={folders}
                 notes={notes}
-                selectedID={selectedID}
-                onSelect={setSelectedID}
-                onCreate={handleCreate}
+                selectedFolderID={selectedFolder}
+                selectedNoteID={selectedID}
+                onSelectFolder={handleSelectFolder}
+                onSelectNote={setSelectedID}
+                onCreateFolder={handleCreateFolder}
+                onCreateNote={handleCreate}
                 onDelete={handleDelete}
+                onDeleteFolder={handleDeleteFolder}
+                onMoveNote={handleMoveNote}
                 sortKey={sortKey}
                 onSortChange={onSortChange}
                 onClose={onClose}
