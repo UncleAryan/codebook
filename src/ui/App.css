@@ -93,7 +93,12 @@
     overflow-y: auto;
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 0 0 40px;
+    border-radius: 6px;
+}
+
+.drop-target {
+    background: rgba(100, 255, 255, 0.1);
 }
 
 .note-item {
@@ -124,18 +129,28 @@
     white-space: nowrap;
 }
 
-.note-delete {
-    padding: 0 8px;
-    border: none;
-    background: none;
+.delete-button, .book-delete {
+    display: flex;
+    padding: 8px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
     color: inherit;
-    font-size: 18px;
     cursor: pointer;
-    opacity: 0.4;
 }
 
-.note-item:hover .note-delete, .note-delete:focus-visible {
-    opacity: 0.8;
+.delete-button {
+    opacity: 0;
+}
+
+.note-item:hover .delete-button, .folder-row:hover .delete-button, .delete-button:focus-visible {
+    opacity: 1;
+}
+
+.delete-button:hover, .book-delete:hover:enabled {
+    border-color: #e5484d;
+    background: rgba(229, 72, 77, 0.2);
+    color: #e5484d;
 }
 
 .editor-pane {
@@ -243,19 +258,6 @@
     top: 50%;
     right: 12px;
     transform: translateY(-50%);
-    display: flex;
-    padding: 8px;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-}
-
-.book-delete:hover:enabled {
-    border-color: #e5484d;
-    background: rgba(229, 72, 77, 0.2);
-    color: #e5484d;
 }
 
 .choose-book:disabled, .book-item:disabled, .book-delete:disabled {
@@ -292,4 +294,99 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     flex-shrink: 0;
+}
+
+.sidebar-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.sidebar-actions button {
+    flex: 1;
+}
+
+.sidebar-actions svg {
+    display: block;
+    margin: 0 auto;
+}
+
+.folder-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.folder-form input {
+    padding: 8px;
+    border: 1px solid rgba(128, 128, 128, 0.5);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.folder-form p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.folder-item {
+    border-radius: 6px;
+}
+
+.folder-row {
+    display: flex;
+    align-items: center;
+}
+
+.folder-toggle {
+    display: flex;
+    padding: 8px 4px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.folder-toggle:hover {
+    background: rgba(128, 128, 128, 0.2);
+}
+
+.folder-toggle[aria-expanded="false"] svg {
+    transform: rotate(-90deg);
+}
+
+.folder-name {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: bold;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.folder-name:focus-visible, .folder-toggle:focus-visible {
+    outline-offset: -2px;
+}
+
+.folder-name.selected {
+    background: rgba(100, 255, 255, 0.2);
+}
+
+.folder-name:hover {
+    background: rgba(100, 255, 255, 0.35);
+}
+
+.folder-notes {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 32px;
 }
