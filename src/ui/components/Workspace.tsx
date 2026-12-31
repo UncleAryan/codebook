@@ -47,6 +47,8 @@ export function Workspace({ book, onClose } : Props) {
         <div className='app'>
             <Sidebar
                 bookName={book.name}
+                bookPath={book.path}
+                folders={folders}
                 notes={notes}
                 selectedID={selectedID}
                 onSelect={setSelectedID}

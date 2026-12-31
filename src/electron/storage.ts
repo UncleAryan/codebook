@@ -142,7 +142,13 @@ export async function saveNote(update: Update): Promise<Note> {
 export async function deleteNote(ID: string): Promise<void> {
     assertValidID(ID);
 
-    return enqueue(ID, () => fs.rm(getPath(ID), { force: true }));
+    return enqueue(ID, async () => {
+        const notePath = await findPath(ID);
+
+        if (notePath) {
+            await shell.trashItem(notePath);
+        }
+    });
 }
 
 // return list of note summaries for sidebar viewing

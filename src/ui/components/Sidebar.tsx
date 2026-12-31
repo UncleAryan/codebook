@@ -1,6 +1,14 @@
+import { useEffect, useState, type DragEvent } from "react";
+import { NewFolderForm } from "./NewFolderForm";
+import { ChevronIcon } from "./ChevronIcon";
+import { FilePlusIcon } from "./FilePlusIcon";
+import { FolderPlusIcon } from "./FolderPlusIcon";
+import { TrashIcon } from "./TrashIcon";
+
 // sidebar only gets notes summary then user can click on each to get more
 type Props = {
     bookName: string;
+    folders: Folder[];
     notes: Summary[];
     selectedID: string | null;
     sortKey: string;
@@ -12,16 +20,111 @@ type Props = {
 };
 
 
-export function Sidebar({ bookName, notes, selectedID, sortKey, onSelect, onCreate, onDelete, onSortChange, onClose }: Props) {
-    const sortedNotes = [...notes].sort((a, b) => {
-        if (sortKey === 'alphabetical') {
-            return (a.title || 'Untitled').localeCompare(b.title || 'Untitled');
+export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, selectedNoteID, sortKey, onSelectFolder, onSelectNote, onCreateFolder, onCreateNote, onDelete, onDeleteFolder, onMoveNote, onSortChange, onClose }: Props) {
+    const [namingFolder, setNamingFolder] = useState(false);
+    const collapsedFoldersKey = `collapsedFolders:${bookPath}`;
+    const [collapsedFolders, setCollapsedFolders] = useState<string[]>(() => JSON.parse(localStorage.getItem(collapsedFoldersKey) ?? '[]'));
+    const [dropTarget, setDropTarget] = useState<string | null | undefined>(undefined);
+    
+    useEffect(() => {
+        localStorage.setItem(collapsedFoldersKey, JSON.stringify(collapsedFolders));
+    }, [collapsedFoldersKey, collapsedFolders]);
+
+    const sortedFolders = [...folders].sort((a, b) => a.name.localeCompare(b.name));
+
+    function sortNotes(unsorted: Summary[]) {
+        const sortedNotes = [...unsorted].sort((a, b) => {
+            if (sortKey === 'alphabetical') {
+                const sortedAlpha = (a.title || 'Untitled').localeCompare(b.title || 'Untitled');
+                return sortedAlpha;
+            }
+            if (sortKey === 'date') {
+                const sortedChrono = new Date(b.modified).getTime() - new Date(a.modified).getTime();
+                return sortedChrono;
+            }
+
+            return 0;
+        });
+
+        return sortedNotes;
+    }
+
+    function expandFolder(folderName: string) {
+        setCollapsedFolders(collapsedFolders.filter((name) => name !== folderName));
+    }
+
+    function toggleFolder(folderName: string) {
+        if (collapsedFolders.includes(folderName)) {
+            expandFolder(folderName);
+        } else {
+            setCollapsedFolders([...collapsedFolders, folderName]);
         }
-        if (sortKey === 'date') {
-            return new Date(b.modified).getTime() - new Date(a.modified).getTime();
+    }
+
+    function handleDeleteFolder(folderName: string) {
+        expandFolder(folderName);
+        onDeleteFolder(folderName);
+    }
+
+    function handleCreateNote() {
+        if (selectedFolderID) {
+            expandFolder(selectedFolderID);
         }
-        return 0;
-    });
+
+        onCreateNote();
+    }
+
+    function handleDragStart(event: DragEvent, noteID: string) {
+        event.dataTransfer.setData(NOTE_DRAG_TYPE, noteID);
+        event.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleDragOver(event: DragEvent, folder: string | null) {
+        if (!event.dataTransfer.types.includes(NOTE_DRAG_TYPE)) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+        setDropTarget(folder);
+    }
+
+    function handleDragLeave(event: DragEvent) {
+        const isStillInsideList = event.currentTarget.contains(event.relatedTarget as Node | null);
+
+        if (!isStillInsideList) {
+            setDropTarget(undefined);
+        }
+    }
+
+    function handleDrop(event: DragEvent, folder: string | null) {
+        const noteID = event.dataTransfer.getData(NOTE_DRAG_TYPE);
+
+        if (!noteID) {
+            return;
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+        setDropTarget(undefined);
+        onMoveNote(noteID, folder);
+    }
+
+    function renderNotes(unsorted: Summary[]) {
+        const sortedNotes = sortNotes(unsorted).map((note) => (
+            <li key={note.ID}
+                className={note.ID === selectedNoteID ? 'note-item selected' : 'note-item'}
+                draggable
+                onDragStart={(event) => handleDragStart(event, note.ID)}
+                onDragEnd={() => setDropTarget(undefined)}
+            >
+                <button className="note-title" aria-current={note.ID === selectedNoteID} onClick={() => onSelectNote(note.ID)}>{note.title || 'Untitled'}</button>
+                <button className="delete-button" aria-label={`Delete ${note.title || 'Untitled'}`} title="Delete note" onClick={() => onDelete(note.ID)}><TrashIcon /></button>
+            </li>
+        ));
+
+        return sortedNotes;
+    }
     
     return (
         <aside className="sidebar">
@@ -40,12 +143,34 @@ export function Sidebar({ bookName, notes, selectedID, sortKey, onSelect, onCrea
                 </select>
             </div>
 
-            <ul className="note-list">
-                {sortedNotes.map((note) => (
-                    <li key={note.ID} className={note.ID === selectedID ? 'note-item selected' : 'note-item'}>
-                        <button className="note-title" aria-current={note.ID === selectedID} onClick={() => onSelect(note.ID)}>{note.title || 'Untitled'}</button>
-
-                        <button className="note-delete" aria-label={`Delete ${note.title || 'Untitled'}`} onClick={() => onDelete(note.ID)}>Delete Note</button>
+            <ul className={dropTarget === null ? 'note-list drop-target' : 'note-list'}
+                onDragOver={(event) => handleDragOver(event, null)}
+                onDragLeave={handleDragLeave}
+                onDrop={(event) => handleDrop(event, null)}
+            >
+                {sortedFolders.map((folder) => (
+                    <li key={folder.name}
+                        className={dropTarget === folder.name ? 'folder-item drop-target' : 'folder-item'}
+                        onDragOver={(event) => handleDragOver(event, folder.name)}
+                        onDrop={(event) => handleDrop(event, folder.name)}
+                    >
+                        <div className="folder-row">
+                            <button className="folder-toggle"
+                                    aria-label={`Show notes in ${folder.name}`}
+                                    aria-expanded={!collapsedFolders.includes(folder.name)}
+                                    onClick={() => toggleFolder(folder.name)}
+                            >
+                                <ChevronIcon />
+                            </button>
+                            <button className={folder.name === selectedFolderID ? 'folder-name selected' : 'folder-name'}
+                                    aria-pressed={folder.name === selectedFolderID}
+                                    onClick={() => onSelectFolder(folder.name)}
+                            >
+                                {folder.name}
+                            </button>
+                            <button className="delete-button" aria-label={`Delete folder ${folder.name}`} title="Delete folder" onClick={() => handleDeleteFolder(folder.name)}><TrashIcon /></button>
+                        </div>
+                        {!collapsedFolders.includes(folder.name) && <ul className="folder-notes">{renderNotes(folder.notes)}</ul>}
                     </li>
                 ))}
             </ul>
