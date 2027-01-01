@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Sidebar } from './Sidebar';
 import { use } from '../hooks/use';
-import { Editor } from './Editor';
+import { Editor, type EditorHandle } from './Editor';
 
 type Props = {
     book: Book; // aka the folder notes are stored in
@@ -12,6 +12,7 @@ export function Workspace({ book, onClose } : Props) {
     const { folders, notes, refresh } = use();
     const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
     const [selectedID, setSelectedID] = useState<string | null>(null);
+    const editorRef = useRef<EditorHandle>(null);
     const [sortKey, onSortChange] = useState<string>("alphabetical");
 
     async function handleCreate(folder: string | null) {
@@ -72,6 +73,20 @@ export function Workspace({ book, onClose } : Props) {
         await refresh();
     }
 
+    async function handleRenameNote(ID: string, currentTitle: string, newTitle: string) {
+        const openEditor = ID === selectedID ? editorRef.current : null;
+        openEditor?.applyTitle(newTitle);
+
+        try {
+            await window.api.renameNote(ID, newTitle);
+        } catch (error) {
+            openEditor?.applyTitle(currentTitle);
+            throw error;
+        }
+
+        await refresh();
+    }
+
     async function handleDelete(ID: string) {
         if (selectedID === ID) {
             setSelectedID(null);
@@ -100,6 +115,7 @@ export function Workspace({ book, onClose } : Props) {
                 onSelectNote={setSelectedID}
                 onCreateFolder={handleCreateFolder}
                 onCreateNote={handleCreate}
+                onRenameNote={handleRenameNote}
                 onDelete={handleDelete}
                 onRenameFolder={handleRenameFolder}
                 onDeleteFolder={handleDeleteFolder}
@@ -111,7 +127,7 @@ export function Workspace({ book, onClose } : Props) {
 
             <main className='editor-pane'>
                 {selectedID ? (
-                    <Editor key={selectedID} ID={selectedID} onSaved={refresh} />
+                    <Editor key={selectedID} ref={editorRef} ID={selectedID} onSaved={refresh} />
                 ) : (
                     <p className='editor-msg'>Select a note or create one.</p>
                 )}

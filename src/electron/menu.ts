@@ -10,7 +10,7 @@ const LABELS: Record<MenuAction, string> = {
 const ACTIONS: Record<MenuTarget, MenuAction[]> = {
     root: ['new-note', 'new-folder'],
     folder: ['new-note', 'rename', 'delete'],
-    note: ['delete'],
+    note: ['rename', 'delete'],
 };
 
 export function assertValidMenuTarget(target: unknown): asserts target is MenuTarget {

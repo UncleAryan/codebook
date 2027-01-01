@@ -1,13 +1,14 @@
 import { useState, type KeyboardEvent, type SubmitEvent } from "react";
 
 type Props = {
+    label: string;
     initialName: string;
     submitLabel: string;
     onSubmit: (name: string) => Promise<void>;
     onClose: () => void;
 };
 
-export function NameForm({initialName, submitLabel, onSubmit, onClose}: Props) {
+export function NameForm({label, initialName, submitLabel, onSubmit, onClose}: Props) {
     const [name, setName] = useState(initialName);
     const [busy, setBusy] = useState(false);
     const [failed, setFailed] = useState(false);
@@ -34,8 +35,8 @@ export function NameForm({initialName, submitLabel, onSubmit, onClose}: Props) {
     }
 
     return (
-        <form className="folder-form" onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
-            <input aria-label="Folder name" placeholder="Folder name" value={name} onChange={(event) => setName(event.target.value)} onFocus={(event) => event.target.select()} maxLength={100} required autoFocus />
+        <form className="name-form" onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
+            <input aria-label={label} placeholder={label} value={name} onChange={(event) => setName(event.target.value)} onFocus={(event) => event.target.select()} maxLength={100} required autoFocus />
 
             <div className="sidebar-actions">
                 <button type="submit" className="new-note" disabled={busy}>{submitLabel}</button>

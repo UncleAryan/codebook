@@ -18,6 +18,7 @@ type Props = {
     onSelectFolder: (name: string) => void;
     onCreateNote: (folder: string | null) => void;
     onCreateFolder: (name: string) => Promise<void>;
+    onRenameNote: (ID: string, currentTitle: string, newTitle: string) => Promise<void>;
     onDelete: (ID: string) => void;
     onRenameFolder: (currentName: string, newName: string) => Promise<void>;
     onDeleteFolder: (name: string) => void;
@@ -28,9 +29,10 @@ type Props = {
 
 const NOTE_DRAG_TYPE = 'application/x-codebook-note';
 
-export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, selectedNoteID, sortKey, onSelectFolder, onSelectNote, onCreateFolder, onCreateNote, onDelete, onRenameFolder, onDeleteFolder, onMoveNote, onSortChange, onClose }: Props) {
+export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, selectedNoteID, sortKey, onSelectFolder, onSelectNote, onCreateFolder, onCreateNote, onRenameNote, onDelete, onRenameFolder, onDeleteFolder, onMoveNote, onSortChange, onClose }: Props) {
     const [namingFolder, setNamingFolder] = useState(false);
     const [renamingFolder, setRenamingFolder] = useState<string | null>(null);
+    const [renamingNoteID, setRenamingNoteID] = useState<string | null>(null);
     const collapsedFoldersKey = `collapsedFolders:${bookPath}`;
     const [collapsedFolders, setCollapsedFolders] = useState<string[]>(() => JSON.parse(localStorage.getItem(collapsedFoldersKey) ?? '[]'));
     const [dropTarget, setDropTarget] = useState<string | null | undefined>(undefined);
@@ -123,7 +125,9 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
     async function handleNoteMenu(noteID: string) {
         const action = await window.api.showMenu('note');
 
-        if (action === 'delete') {
+        if (action === 'rename') {
+            setRenamingNoteID(noteID);
+        } else if (action === 'delete') {
             onDelete(noteID);
         }
     }
@@ -165,7 +169,17 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
     }
 
     function renderNotes(unsorted: Summary[]) {
-        const sortedNotes = sortNotes(unsorted).map((note) => (
+        const sortedNotes = sortNotes(unsorted).map((note) => note.ID === renamingNoteID ? (
+            <li key={note.ID}>
+                <NameForm
+                    label="Note title"
+                    initialName={note.title}
+                    submitLabel="Rename"
+                    onSubmit={(newTitle) => onRenameNote(note.ID, note.title, newTitle)}
+                    onClose={() => setRenamingNoteID(null)}
+                />
+            </li>
+        ) : (
             <li key={note.ID}
                 className={note.ID === selectedNoteID ? 'note-item selected' : 'note-item'}
                 draggable
@@ -193,7 +207,7 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
                 </button>
             </div>
 
-            {namingFolder && <NameForm initialName="" submitLabel="Create" onSubmit={onCreateFolder} onClose={() => setNamingFolder(false)} />}
+            {namingFolder && <NameForm label="Folder name" initialName="" submitLabel="Create" onSubmit={onCreateFolder} onClose={() => setNamingFolder(false)} />}
             
             <div className="filter-bar">
                 <label className="filter-label" htmlFor="sort-select">Sort</label>
@@ -222,6 +236,7 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
                     >
                         {folder.name === renamingFolder ? (
                             <NameForm
+                                label="Folder name"
                                 initialName={folder.name}
                                 submitLabel="Rename"
                                 onSubmit={(newName) => handleRenameFolder(folder.name, newName)}

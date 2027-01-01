@@ -41,6 +41,7 @@ interface API {
     getNote: (ID: string) => Promise<Note | null>;
     createNote: (folder: string | null) => Promise<Note>;
     saveNote: (update: Update) => Promise<Note>;
+    renameNote: (ID: string, title: string) => Promise<void>;
     deleteNote: (ID: string) => Promise<void>;
     moveNote: (ID: string, folder: string | null) => Promise<void>;
 

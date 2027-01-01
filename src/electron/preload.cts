@@ -11,6 +11,7 @@ const api: API = {
     getNote: (ID) => electron.ipcRenderer.invoke('notes:get', ID),
     createNote: (folder) => electron.ipcRenderer.invoke('notes:create', folder),
     saveNote: (update) => electron.ipcRenderer.invoke('notes:save', update),
+    renameNote: (ID, title) => electron.ipcRenderer.invoke('notes:rename', ID, title),
     deleteNote: (ID) => electron.ipcRenderer.invoke('notes:delete', ID),
     moveNote: (ID, folder) => electron.ipcRenderer.invoke('notes:move', ID, folder),
 
