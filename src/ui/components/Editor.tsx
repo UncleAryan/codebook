@@ -1,6 +1,11 @@
-import { useState, useRef, useEffect, type ChangeEvent } from "react";
+import { useState, useRef, useEffect, useImperativeHandle, type ChangeEvent, type Ref } from "react";
+
+export type EditorHandle = {
+    applyTitle: (title: string) => void;
+};
 
 type Props = {
+    ref: Ref<EditorHandle>;
     ID: string;
     onSaved: () => void;
 }
@@ -18,7 +23,7 @@ const STATUS_TO_LABELS: Record<Status, string> = {
     save_failed: 'Failed to save.',
 };
 
-export function Editor({ID, onSaved} : Props) {
+export function Editor({ref, ID, onSaved} : Props) {
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
     const [status, setStatus] = useState<Status>('loading');
@@ -60,6 +65,16 @@ export function Editor({ID, onSaved} : Props) {
         };
     }, [onSaved]);
     
+    useImperativeHandle(ref, () => ({
+        applyTitle(nextTitle) {
+            setTitle(nextTitle);
+
+            if (remainingRef.current) {
+                remainingRef.current = { ...remainingRef.current, title: nextTitle };
+            }
+        },
+    }), []);
+
     async function flush() {
         if (timerRef.current) {
             clearTimeout(timerRef.current);

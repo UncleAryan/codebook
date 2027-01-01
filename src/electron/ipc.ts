@@ -1,8 +1,9 @@
 import { ipcMain, type IpcMainInvokeEvent } from "electron";
 import { DEV_SERVER_URL, isDev } from "./util.js";
-import { assertValidID, assertValidFolderName, createFolder, createNote, deleteFolder, deleteNote, getNote, listNotes, moveNote, saveNote } from "./storage.js";
+import { assertValidID, assertValidFolderName, createFolder, createNote, deleteFolder, deleteNote, getNote, listNotes, moveNote, renameFolder, renameNote, saveNote } from "./storage.js";
 
 import { listBooks, chooseBook, openBook, deleteBook } from "./books.js";
+import { assertValidMenuTarget, showMenu } from "./menu.js";
 
 const MAX_TITLE_LEN = 200;
 const MAX_CONTENT_LEN = 1_000_000;
@@ -27,12 +28,24 @@ export function registerHandlers(): void {
         return createFolder(name);
     });
 
+    handle('folders:rename', (currentName, newName) => {
+        assertValidFolderName(currentName);
+        assertValidFolderName(newName);
+        return renameFolder(currentName, newName);
+    });
+
     handle('folders:delete', (name) => {
         assertValidFolderName(name);
         return deleteFolder(name);
     });
 
     handle('notes:save', (update) => saveNote(parseNoteUpdate(update)));
+
+    handle('notes:rename', (ID, title) => {
+        assertValidID(ID);
+        checkValidTitle(title);
+        return renameNote(ID, title);
+    });
 
     handle('notes:delete', (ID) => {
         assertValidID(ID);
@@ -51,6 +64,11 @@ export function registerHandlers(): void {
     handle('books:choose', () => chooseBook());
     handle('books:open', (dir) => openBook(dir));
     handle('books:delete', (dir) => deleteBook(dir));
+
+    handle('menu:show', (target) => {
+        assertValidMenuTarget(target);
+        return showMenu(target);
+    });
 }
 
 /*

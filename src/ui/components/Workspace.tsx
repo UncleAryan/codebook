@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Sidebar } from './Sidebar';
 import { use } from '../hooks/use';
-import { Editor } from './Editor';
+import { Editor, type EditorHandle } from './Editor';
 
 type Props = {
     book: Book; // aka the folder notes are stored in
@@ -12,13 +12,14 @@ export function Workspace({ book, onClose } : Props) {
     const { folders, notes, refresh } = use();
     const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
     const [selectedID, setSelectedID] = useState<string | null>(null);
+    const editorRef = useRef<EditorHandle>(null);
     const [sortKey, onSortChange] = useState<string>("alphabetical");
 
-    async function handleCreate() {
+    async function handleCreate(folder: string | null) {
         let note: Note;
 
         try {
-            note = await window.api.createNote(selectedFolder);
+            note = await window.api.createNote(folder);
         } catch (error) {
             console.error('Could not create note', error);
             return;
@@ -30,6 +31,12 @@ export function Workspace({ book, onClose } : Props) {
 
     async function handleCreateFolder(name: string) {
         await window.api.createFolder(name);
+        await refresh();
+    }
+
+    async function handleRenameFolder(currentName: string, newName: string) {
+        await window.api.renameFolder(currentName, newName);
+        setSelectedFolder((current) => current === currentName ? newName : current);
         await refresh();
     }
 
@@ -45,9 +52,7 @@ export function Workspace({ book, onClose } : Props) {
             setSelectedID(null);
         }
 
-        if (selectedFolder === folderName) {
-            setSelectedFolder(null);
-        }
+        setSelectedFolder((current) => current === folderName ? null : current);
 
         try {
             await window.api.deleteFolder(folderName);
@@ -63,6 +68,20 @@ export function Workspace({ book, onClose } : Props) {
             await window.api.moveNote(ID, folder);
         } catch (error) {
             console.error('Could not move note', error);
+        }
+
+        await refresh();
+    }
+
+    async function handleRenameNote(ID: string, currentTitle: string, newTitle: string) {
+        const openEditor = ID === selectedID ? editorRef.current : null;
+        openEditor?.applyTitle(newTitle);
+
+        try {
+            await window.api.renameNote(ID, newTitle);
+        } catch (error) {
+            openEditor?.applyTitle(currentTitle);
+            throw error;
         }
 
         await refresh();
@@ -96,7 +115,9 @@ export function Workspace({ book, onClose } : Props) {
                 onSelectNote={setSelectedID}
                 onCreateFolder={handleCreateFolder}
                 onCreateNote={handleCreate}
+                onRenameNote={handleRenameNote}
                 onDelete={handleDelete}
+                onRenameFolder={handleRenameFolder}
                 onDeleteFolder={handleDeleteFolder}
                 onMoveNote={handleMoveNote}
                 sortKey={sortKey}
@@ -106,7 +127,7 @@ export function Workspace({ book, onClose } : Props) {
 
             <main className='editor-pane'>
                 {selectedID ? (
-                    <Editor key={selectedID} ID={selectedID} onSaved={refresh} />
+                    <Editor key={selectedID} ref={editorRef} ID={selectedID} onSaved={refresh} />
                 ) : (
                     <p className='editor-msg'>Select a note or create one.</p>
                 )}

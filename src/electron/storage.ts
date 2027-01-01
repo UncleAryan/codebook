@@ -76,6 +76,19 @@ export async function createFolder(name: string): Promise<void> {
     await fs.mkdir(path.join(getDir(), name));
 }
 
+export async function renameFolder(currentName: string, newName: string): Promise<void> {
+    const dir = getDir();
+    const folderNames = await listFolderNames(dir);
+    const isNameTaken = folderNames.some((name) => name !== currentName && name.toLowerCase() === newName.toLowerCase());
+
+    if (isNameTaken) {
+        throw new Error('Folder already exists');
+    }
+
+    await Promise.allSettled(queue.values());
+    await fs.rename(path.join(dir, currentName), path.join(dir, newName));
+}
+
 export async function deleteFolder(name: string): Promise<void> {
     await shell.trashItem(path.join(getDir(), name));
 }
@@ -161,10 +174,9 @@ function enqueue<T>(ID: string, operation: () => Promise<T>): Promise<T> {
     return nextOperation;
 }
 
-// saving a note
-export async function saveNote(update: Update): Promise<Note> {
-    return enqueue(update.ID, async () => {
-        const notePath = await findPath(update.ID);
+async function updateNote(ID: string, changes: Partial<Pick<Note, 'title' | 'content'>>): Promise<Note> {
+    return enqueue(ID, async () => {
+        const notePath = await findPath(ID);
         const existing = notePath ? await readNote(notePath) : null;
 
         // we promise a Note shape so error is needed if note doesn't exist
@@ -174,8 +186,7 @@ export async function saveNote(update: Update): Promise<Note> {
 
         const note: Note = {
             ...existing,
-            title: update.title,
-            content: update.content, 
+            ...changes,
             modified: Date.now(),
         };
 
@@ -184,6 +195,15 @@ export async function saveNote(update: Update): Promise<Note> {
 
         return note;
     });
+}
+
+// saving a note
+export async function saveNote({ ID, title, content }: Update): Promise<Note> {
+    return updateNote(ID, { title, content });
+}
+
+export async function renameNote(ID: string, title: string): Promise<void> {
+    await updateNote(ID, { title });
 }
 
 // deleting a note

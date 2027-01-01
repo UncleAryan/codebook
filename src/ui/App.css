@@ -310,22 +310,23 @@
     margin: 0 auto;
 }
 
-.folder-form {
+.name-form {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-.folder-form input {
+.name-form input {
     padding: 8px;
     border: 1px solid rgba(128, 128, 128, 0.5);
     border-radius: 6px;
     background: transparent;
     color: inherit;
     font: inherit;
+    outline-offset: -2px;
 }
 
-.folder-form p {
+.name-form p {
     margin: 0;
     font-size: 13px;
 }

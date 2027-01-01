@@ -32,12 +32,16 @@ type Book = {
     path: string;
 };
 
+type MenuTarget = 'root' | 'folder' | 'note';
+type MenuAction = 'new-note' | 'new-folder' | 'rename' | 'delete';
+
 // API calls for now
 interface API {
     listNotes: () => Promise<BookContents>;
     getNote: (ID: string) => Promise<Note | null>;
     createNote: (folder: string | null) => Promise<Note>;
     saveNote: (update: Update) => Promise<Note>;
+    renameNote: (ID: string, title: string) => Promise<void>;
     deleteNote: (ID: string) => Promise<void>;
     moveNote: (ID: string, folder: string | null) => Promise<void>;
 
@@ -47,7 +51,10 @@ interface API {
     deleteBook: (path: string) => Promise<void>;
 
     createFolder: (name:string) => Promise<void>;
+    renameFolder: (currentName: string, newName: string) => Promise<void>;
     deleteFolder: (name: string) => Promise<void>;
+
+    showMenu: (target: MenuTarget) => Promise<MenuAction | null>;
 }
 
 // adding API to browser's Window type
