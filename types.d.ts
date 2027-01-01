@@ -32,8 +32,8 @@ type Book = {
     path: string;
 };
 
-type MenuTarget = 'root' | 'folder';
-type MenuAction = 'new-note' | 'new-folder';
+type MenuTarget = 'root' | 'folder' | 'note';
+type MenuAction = 'new-note' | 'new-folder' | 'delete';
 
 // API calls for now
 interface API {

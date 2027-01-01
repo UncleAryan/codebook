@@ -106,6 +106,16 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
 
         if (action === 'new-note') {
             handleCreateNote(folderName);
+        } else if (action === 'delete') {
+            handleDeleteFolder(folderName);
+        }
+    }
+
+    async function handleNoteMenu(noteID: string) {
+        const action = await window.api.showMenu('note');
+
+        if (action === 'delete') {
+            onDelete(noteID);
         }
     }
 
@@ -152,6 +162,7 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
                 draggable
                 onDragStart={(event) => handleDragStart(event, note.ID)}
                 onDragEnd={() => setDropTarget(undefined)}
+                onContextMenu={() => handleNoteMenu(note.ID)}
             >
                 <button className="note-title" aria-current={note.ID === selectedNoteID} onClick={() => onSelectNote(note.ID)}>{note.title || 'Untitled'}</button>
                 <button className="delete-button" aria-label={`Delete ${note.title || 'Untitled'}`} title="Delete note" onClick={() => onDelete(note.ID)}><TrashIcon /></button>

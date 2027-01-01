@@ -3,15 +3,17 @@ import { Menu } from 'electron';
 const LABELS: Record<MenuAction, string> = {
     'new-note': 'New Note',
     'new-folder': 'New Folder',
+    'delete': 'Delete',
 };
 
 const ACTIONS: Record<MenuTarget, MenuAction[]> = {
     root: ['new-note', 'new-folder'],
-    folder: ['new-note'],
+    folder: ['new-note', 'delete'],
+    note: ['delete'],
 };
 
 export function assertValidMenuTarget(target: unknown): asserts target is MenuTarget {
-    if (target !== 'root' && target !== 'folder') {
+    if (target !== 'root' && target !== 'folder' && target !== 'note') {
         throw new Error('Invalid menu target');
     }
 }

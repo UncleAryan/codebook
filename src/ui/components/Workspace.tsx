@@ -45,9 +45,7 @@ export function Workspace({ book, onClose } : Props) {
             setSelectedID(null);
         }
 
-        if (selectedFolder === folderName) {
-            setSelectedFolder(null);
-        }
+        setSelectedFolder((current) => current === folderName ? null : current);
 
         try {
             await window.api.deleteFolder(folderName);
