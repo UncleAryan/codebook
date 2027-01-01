@@ -33,6 +33,12 @@ export function Workspace({ book, onClose } : Props) {
         await refresh();
     }
 
+    async function handleRenameFolder(currentName: string, newName: string) {
+        await window.api.renameFolder(currentName, newName);
+        setSelectedFolder((current) => current === currentName ? newName : current);
+        await refresh();
+    }
+
     function handleSelectFolder(name: string) {
         setSelectedFolder(name === selectedFolder ? null : name);
     }
@@ -95,6 +101,7 @@ export function Workspace({ book, onClose } : Props) {
                 onCreateFolder={handleCreateFolder}
                 onCreateNote={handleCreate}
                 onDelete={handleDelete}
+                onRenameFolder={handleRenameFolder}
                 onDeleteFolder={handleDeleteFolder}
                 onMoveNote={handleMoveNote}
                 sortKey={sortKey}

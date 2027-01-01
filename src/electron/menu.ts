@@ -3,12 +3,13 @@ import { Menu } from 'electron';
 const LABELS: Record<MenuAction, string> = {
     'new-note': 'New Note',
     'new-folder': 'New Folder',
+    'rename': 'Rename',
     'delete': 'Delete',
 };
 
 const ACTIONS: Record<MenuTarget, MenuAction[]> = {
     root: ['new-note', 'new-folder'],
-    folder: ['new-note', 'delete'],
+    folder: ['new-note', 'rename', 'delete'],
     note: ['delete'],
 };
 

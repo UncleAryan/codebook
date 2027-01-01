@@ -33,7 +33,7 @@ type Book = {
 };
 
 type MenuTarget = 'root' | 'folder' | 'note';
-type MenuAction = 'new-note' | 'new-folder' | 'delete';
+type MenuAction = 'new-note' | 'new-folder' | 'rename' | 'delete';
 
 // API calls for now
 interface API {
@@ -50,6 +50,7 @@ interface API {
     deleteBook: (path: string) => Promise<void>;
 
     createFolder: (name:string) => Promise<void>;
+    renameFolder: (currentName: string, newName: string) => Promise<void>;
     deleteFolder: (name: string) => Promise<void>;
 
     showMenu: (target: MenuTarget) => Promise<MenuAction | null>;

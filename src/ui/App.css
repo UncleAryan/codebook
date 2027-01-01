@@ -323,6 +323,7 @@
     background: transparent;
     color: inherit;
     font: inherit;
+    outline-offset: -2px;
 }
 
 .folder-form p {

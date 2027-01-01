@@ -76,6 +76,19 @@ export async function createFolder(name: string): Promise<void> {
     await fs.mkdir(path.join(getDir(), name));
 }
 
+export async function renameFolder(currentName: string, newName: string): Promise<void> {
+    const dir = getDir();
+    const folderNames = await listFolderNames(dir);
+    const isNameTaken = folderNames.some((name) => name !== currentName && name.toLowerCase() === newName.toLowerCase());
+
+    if (isNameTaken) {
+        throw new Error('Folder already exists');
+    }
+
+    await Promise.allSettled(queue.values());
+    await fs.rename(path.join(dir, currentName), path.join(dir, newName));
+}
+
 export async function deleteFolder(name: string): Promise<void> {
     await shell.trashItem(path.join(getDir(), name));
 }

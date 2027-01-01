@@ -4,6 +4,7 @@ import electron = require('electron');
 
 const api: API = {
     createFolder: (name) => electron.ipcRenderer.invoke('folders:create', name),
+    renameFolder: (currentName, newName) => electron.ipcRenderer.invoke('folders:rename', currentName, newName),
     deleteFolder: (name) => electron.ipcRenderer.invoke('folders:delete', name),
 
     listNotes: () => electron.ipcRenderer.invoke('notes:list'),

@@ -1,5 +1,5 @@
 import { useEffect, useState, type DragEvent, type MouseEvent } from "react";
-import { NewFolderForm } from "./NewFolderForm";
+import { NameForm } from "./NameForm";
 import { ChevronIcon } from "./ChevronIcon";
 import { FilePlusIcon } from "./FilePlusIcon";
 import { FolderPlusIcon } from "./FolderPlusIcon";
@@ -19,6 +19,7 @@ type Props = {
     onCreateNote: (folder: string | null) => void;
     onCreateFolder: (name: string) => Promise<void>;
     onDelete: (ID: string) => void;
+    onRenameFolder: (currentName: string, newName: string) => Promise<void>;
     onDeleteFolder: (name: string) => void;
     onMoveNote: (ID: string, folder: string | null) => void;
     onSortChange: (sortKey: string) => void;
@@ -27,8 +28,9 @@ type Props = {
 
 const NOTE_DRAG_TYPE = 'application/x-codebook-note';
 
-export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, selectedNoteID, sortKey, onSelectFolder, onSelectNote, onCreateFolder, onCreateNote, onDelete, onDeleteFolder, onMoveNote, onSortChange, onClose }: Props) {
+export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, selectedNoteID, sortKey, onSelectFolder, onSelectNote, onCreateFolder, onCreateNote, onDelete, onRenameFolder, onDeleteFolder, onMoveNote, onSortChange, onClose }: Props) {
     const [namingFolder, setNamingFolder] = useState(false);
+    const [renamingFolder, setRenamingFolder] = useState<string | null>(null);
     const collapsedFoldersKey = `collapsedFolders:${bookPath}`;
     const [collapsedFolders, setCollapsedFolders] = useState<string[]>(() => JSON.parse(localStorage.getItem(collapsedFoldersKey) ?? '[]'));
     const [dropTarget, setDropTarget] = useState<string | null | undefined>(undefined);
@@ -66,6 +68,11 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
         } else {
             setCollapsedFolders([...collapsedFolders, folderName]);
         }
+    }
+
+    async function handleRenameFolder(currentName: string, newName: string) {
+        await onRenameFolder(currentName, newName);
+        setCollapsedFolders((current) => current.map((name) => name === currentName ? newName : name));
     }
 
     function handleDeleteFolder(folderName: string) {
@@ -106,6 +113,8 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
 
         if (action === 'new-note') {
             handleCreateNote(folderName);
+        } else if (action === 'rename') {
+            setRenamingFolder(folderName);
         } else if (action === 'delete') {
             handleDeleteFolder(folderName);
         }
@@ -184,7 +193,7 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
                 </button>
             </div>
 
-            {namingFolder && <NewFolderForm onCreate={onCreateFolder} onClose={() => setNamingFolder(false)} />}
+            {namingFolder && <NameForm initialName="" submitLabel="Create" onSubmit={onCreateFolder} onClose={() => setNamingFolder(false)} />}
             
             <div className="filter-bar">
                 <label className="filter-label" htmlFor="sort-select">Sort</label>
@@ -211,22 +220,31 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
                         onDragOver={(event) => handleDragOver(event, folder.name)}
                         onDrop={(event) => handleDrop(event, folder.name)}
                     >
-                        <div className="folder-row" onContextMenu={() => handleFolderMenu(folder.name)}>
-                            <button className="folder-toggle"
-                                    aria-label={`Show notes in ${folder.name}`}
-                                    aria-expanded={!collapsedFolders.includes(folder.name)}
-                                    onClick={() => toggleFolder(folder.name)}
-                            >
-                                <ChevronIcon />
-                            </button>
-                            <button className={folder.name === selectedFolderID ? 'folder-name selected' : 'folder-name'}
-                                    aria-pressed={folder.name === selectedFolderID}
-                                    onClick={() => onSelectFolder(folder.name)}
-                            >
-                                {folder.name}
-                            </button>
-                            <button className="delete-button" aria-label={`Delete folder ${folder.name}`} title="Delete folder" onClick={() => handleDeleteFolder(folder.name)}><TrashIcon /></button>
-                        </div>
+                        {folder.name === renamingFolder ? (
+                            <NameForm
+                                initialName={folder.name}
+                                submitLabel="Rename"
+                                onSubmit={(newName) => handleRenameFolder(folder.name, newName)}
+                                onClose={() => setRenamingFolder(null)}
+                            />
+                        ) : (
+                            <div className="folder-row" onContextMenu={() => handleFolderMenu(folder.name)}>
+                                <button className="folder-toggle"
+                                        aria-label={`Show notes in ${folder.name}`}
+                                        aria-expanded={!collapsedFolders.includes(folder.name)}
+                                        onClick={() => toggleFolder(folder.name)}
+                                >
+                                    <ChevronIcon />
+                                </button>
+                                <button className={folder.name === selectedFolderID ? 'folder-name selected' : 'folder-name'}
+                                        aria-pressed={folder.name === selectedFolderID}
+                                        onClick={() => onSelectFolder(folder.name)}
+                                >
+                                    {folder.name}
+                                </button>
+                                <button className="delete-button" aria-label={`Delete folder ${folder.name}`} title="Delete folder" onClick={() => handleDeleteFolder(folder.name)}><TrashIcon /></button>
+                            </div>
+                        )}
                         {!collapsedFolders.includes(folder.name) && <ul className="folder-notes">{renderNotes(folder.notes)}</ul>}
                     </li>
                 ))}
