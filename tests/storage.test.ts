@@ -1,0 +1,24 @@
+import {assertValidFolderName, createFolder, createNote, deleteFolder, deleteNote, getNote, listNotes, moveNote, openDir, renameFolder, renameNote, saveNote} from '../src/electron/storage.js';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+
+vi.mock('electron', () => ({
+    shell: {
+        trashItem: (target: string) => fs.rm(target, {recursive: true}),
+    },
+}));
+
+let book: string;
+
+beforeEach(async () => {
+    book = await fs.mkdtemp(path.join(os.tmpdir(), 'codebook-'));
+    await openDir(book);
+});
+
+afterEach(async () => {
+    vi.restoreAllMocks();
+    await fs.rm(book, {recursive: true});
+});
+
