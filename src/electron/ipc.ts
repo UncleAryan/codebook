@@ -3,6 +3,7 @@ import { DEV_SERVER_URL, isDev } from "./util.js";
 import { assertValidID, assertValidFolderName, createFolder, createNote, deleteFolder, deleteNote, getNote, listNotes, moveNote, saveNote } from "./storage.js";
 
 import { listBooks, chooseBook, openBook, deleteBook } from "./books.js";
+import { assertValidMenuTarget, showMenu } from "./menu.js";
 
 const MAX_TITLE_LEN = 200;
 const MAX_CONTENT_LEN = 1_000_000;
@@ -51,6 +52,11 @@ export function registerHandlers(): void {
     handle('books:choose', () => chooseBook());
     handle('books:open', (dir) => openBook(dir));
     handle('books:delete', (dir) => deleteBook(dir));
+
+    handle('menu:show', (target) => {
+        assertValidMenuTarget(target);
+        return showMenu(target);
+    });
 }
 
 /*

@@ -1,4 +1,4 @@
-import { useEffect, useState, type DragEvent } from "react";
+import { useEffect, useState, type DragEvent, type MouseEvent } from "react";
 import { NewFolderForm } from "./NewFolderForm";
 import { ChevronIcon } from "./ChevronIcon";
 import { FilePlusIcon } from "./FilePlusIcon";
@@ -16,7 +16,7 @@ type Props = {
     sortKey: string;
     onSelectNote: (ID: string) => void;
     onSelectFolder: (name: string) => void;
-    onCreateNote: () => void;
+    onCreateNote: (folder: string | null) => void;
     onCreateFolder: (name: string) => Promise<void>;
     onDelete: (ID: string) => void;
     onDeleteFolder: (name: string) => void;
@@ -73,12 +73,40 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
         onDeleteFolder(folderName);
     }
 
-    function handleCreateNote() {
-        if (selectedFolderID) {
-            expandFolder(selectedFolderID);
+    function handleCreateNote(folder: string | null) {
+        if (folder !== null) {
+            expandFolder(folder);
         }
 
-        onCreateNote();
+        onCreateNote(folder);
+    }
+
+    async function handleRootMenu(event: MouseEvent) {
+        const isEmptySpace = event.target === event.currentTarget;
+
+        if (!isEmptySpace) {
+            return;
+        }
+
+        const action = await window.api.showMenu('root');
+
+        if (action === 'new-note') {
+            handleCreateNote(null);
+        } else if (action === 'new-folder') {
+            setNamingFolder(true);
+        }
+    }
+
+    async function handleFolderMenu(folderName: string) {
+        if (folderName !== selectedFolderID) {
+            onSelectFolder(folderName);
+        }
+
+        const action = await window.api.showMenu('folder');
+
+        if (action === 'new-note') {
+            handleCreateNote(folderName);
+        }
     }
 
     function handleDragStart(event: DragEvent, noteID: string) {
@@ -137,7 +165,7 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
         <aside className="sidebar">
             <h2 className="book-name">{bookName}</h2>
             <div className="sidebar-actions">
-                <button className="new-note" aria-label="New note" title="New note" onClick={handleCreateNote}>
+                <button className="new-note" aria-label="New note" title="New note" onClick={() => handleCreateNote(selectedFolderID)}>
                     <FilePlusIcon />
                 </button>
                 <button className="new-note" aria-label="New folder" title="New folder" onClick={() => setNamingFolder(true)}>
@@ -164,6 +192,7 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
                 onDragOver={(event) => handleDragOver(event, null)}
                 onDragLeave={handleDragLeave}
                 onDrop={(event) => handleDrop(event, null)}
+                onContextMenu={handleRootMenu}
             >
                 {sortedFolders.map((folder) => (
                     <li key={folder.name}
@@ -171,7 +200,7 @@ export function Sidebar({ bookName, bookPath, folders, notes, selectedFolderID, 
                         onDragOver={(event) => handleDragOver(event, folder.name)}
                         onDrop={(event) => handleDrop(event, folder.name)}
                     >
-                        <div className="folder-row">
+                        <div className="folder-row" onContextMenu={() => handleFolderMenu(folder.name)}>
                             <button className="folder-toggle"
                                     aria-label={`Show notes in ${folder.name}`}
                                     aria-expanded={!collapsedFolders.includes(folder.name)}

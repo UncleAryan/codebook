@@ -14,11 +14,11 @@ export function Workspace({ book, onClose } : Props) {
     const [selectedID, setSelectedID] = useState<string | null>(null);
     const [sortKey, onSortChange] = useState<string>("alphabetical");
 
-    async function handleCreate() {
+    async function handleCreate(folder: string | null) {
         let note: Note;
 
         try {
-            note = await window.api.createNote(selectedFolder);
+            note = await window.api.createNote(folder);
         } catch (error) {
             console.error('Could not create note', error);
             return;

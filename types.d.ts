@@ -32,6 +32,9 @@ type Book = {
     path: string;
 };
 
+type MenuTarget = 'root' | 'folder';
+type MenuAction = 'new-note' | 'new-folder';
+
 // API calls for now
 interface API {
     listNotes: () => Promise<BookContents>;
@@ -48,6 +51,8 @@ interface API {
 
     createFolder: (name:string) => Promise<void>;
     deleteFolder: (name: string) => Promise<void>;
+
+    showMenu: (target: MenuTarget) => Promise<MenuAction | null>;
 }
 
 // adding API to browser's Window type

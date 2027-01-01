@@ -17,6 +17,8 @@ const api: API = {
     chooseBook: () => electron.ipcRenderer.invoke('books:choose'),
     openBook: (path) => electron.ipcRenderer.invoke('books:open', path),
     deleteBook: (path) => electron.ipcRenderer.invoke('books:delete', path),
+
+    showMenu: (target) => electron.ipcRenderer.invoke('menu:show', target),
 };
 
 electron.contextBridge.exposeInMainWorld('api', api);
