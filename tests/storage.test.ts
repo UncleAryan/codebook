@@ -22,3 +22,14 @@ afterEach(async () => {
     await fs.rm(book, {recursive: true});
 });
 
+test('a new note can be read back', async () => {
+    const note = await createNote(null);
+    expect(await getNote(note.ID)).toEqual(note);
+});
+
+test('a note created in a folder is stored in that folder', async () => {
+    await createFolder('Test');
+    const note = await createNote('Test');
+    expect(await fs.readdir(path.join(book, 'Test'))).toEqual([`${note.ID}.json`]);
+    expect(await getNote(note.ID)).toEqual(note);
+});
