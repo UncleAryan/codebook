@@ -33,3 +33,9 @@ test('a note created in a folder is stored in that folder', async () => {
     expect(await fs.readdir(path.join(book, 'Test'))).toEqual([`${note.ID}.json`]);
     expect(await getNote(note.ID)).toEqual(note);
 });
+
+test('saving changes the title and content', async () => {
+    const {ID} = await createNote(null);
+    await saveNote({ID, title: 'Test', content: 'Testing...'});
+    expect(await getNote(ID)).toMatchObject({ID, title: 'Test', content: 'Testing...'});
+});
